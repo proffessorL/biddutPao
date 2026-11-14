@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><script>
+    if (window.parent === window) {
+      window.location.href = '/?screen=' + window.location.pathname;
+    }
+  </script><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><link rel="stylesheet" href="/css/tailwind.css"/><link rel="stylesheet" href="/css/app.css"/></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen"><div><header class="fixed top-0 left-0 right-0 h-20 bg-surface/90 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-space-xs px-3 py-1.5 bg-surface-container-lowest rounded-lg shadow-sm"><span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span><span class="font-label-sm text-label-sm text-on-surface font-semibold">Solar system:</span><span class="font-body-sm text-body-sm text-on-surface-variant">Online and ready</span></div><div class="flex items-center gap-1.5 px-3 py-1 bg-surface-container-low rounded-full text-secondary"><span class="material-symbols-outlined text-[16px]">offline_bolt</span><span class="font-label-sm text-label-sm font-semibold">Connected to your local grid</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-lowest px-3 py-1.5 rounded-lg shadow-sm"><span class="font-label-sm text-label-sm text-on-surface-variant">Available balance:</span><span class="font-title-md text-title-md text-primary font-bold"><span th:text="${walletBalance}">৳4,250.00</span></span></div><button aria-label="Notifications" class="relative p-2 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-surface-container-lowest"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="text-right hidden sm:block"><p class="font-body-md text-body-md font-semibold text-on-surface leading-tight"><span th:text="${prosumerName}">Rahim Ahmed</span></p><p class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Home with solar panels</p></div><img alt="Profile" class="w-9 h-9 rounded-full object-cover ring-2 ring-surface-container-highest" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUyuid-lrJZ4kFT4AScz1_OslgynSi9PKLVTgjlP9Pah92tpoSkP2MoJ2zMtnXc8ywNKMENvXM7J9uwr4FGOYK--n0aAZxWAdy7Hhjjbgb7MaPdyehTJY5UwyWyfvUzTF3E6QNbd87fDNLCQGu6xNkCC4erouK1Q-Rqy_xlJZRZCDWzxCRUuD2dxiX4VtxXPG311-ULpREDOH5yl_H35kcko0vP4NGOdIT0n4CGDfB"/></div></div></header><main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]"><div class="flex flex-col w-full">
+<!-- Page Header & Key Real-time Metrics Banner -->
+<div class="px-space-md sm:px-space-lg lg:px-space-xl pt-space-lg pb-space-md">
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md">
+<div>
+<div class="flex items-center gap-space-xs mb-1">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+            Live updates
+          </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Updated just now</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Your orders</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">See what is happening with every electricity purchase and sale.</p>
+</div>
+<!-- Quick Summary Metric Chips -->
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-space-sm">
+<div class="bg-surface-container-lowest p-space-sm rounded-xl shadow-sm flex flex-col justify-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Money protected</span>
+<span class="font-title-md text-title-md text-primary font-bold mt-0.5">৳1,480.20</span>
+<span class="font-body-sm text-body-sm text-secondary font-medium">2 active orders</span>
+</div>
+<div class="bg-surface-container-lowest p-space-sm rounded-xl shadow-sm flex flex-col justify-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Delivered today</span>
+<span class="font-title-md text-title-md text-primary font-bold mt-0.5">84.6 kWh</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Avg ৳8.24/kWh</span>
+</div>
+<div class="col-span-2 sm:col-span-1 bg-surface-container-lowest p-space-sm rounded-xl shadow-sm flex flex-col justify-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Connection health</span>
+<span class="font-title-md text-title-md text-secondary font-bold mt-0.5">99.98%</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">No interruptions</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Primary Inspector Card: Active In-Flight Trade -->
+<section class="px-space-md sm:px-space-lg lg:px-space-xl mb-space-xl">
+<div class="bg-surface-container-lowest rounded-xl shadow-md overflow-hidden relative">
+<!-- Card Sub-Header Bar -->
+<div class="bg-surface-container-low px-space-md sm:px-space-lg py-3.5 flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-container text-secondary-container">
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+</span>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-title-md text-title-md text-primary">Order #TR-94827</h2>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold tracking-wide uppercase">
+                Step 4 of 6
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Payment safely held • Initiated 14:10:02 BST</p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+            Refresh
+          </button>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md transition-colors flex items-center gap-1 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">shield_with_heart</span>
+            Payment protected
+          </button>
+</div>
+</div>
+<!-- Trade Information & Telemetry Dual-Column -->
+<div class="p-space-md sm:p-space-lg lg:p-space-xl grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Buyer / Seller & Parameter Cards (5 cols) -->
+<div class="lg:col-span-5 flex flex-col justify-between gap-space-md">
+<!-- Buyer / Seller Box -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex items-start gap-space-md">
+<img class="w-16 h-16 rounded-lg object-cover flex-shrink-0 shadow-sm" data-alt="Modern rooftop solar array installed on an urban apartment complex in Mirpur Dhaka, bright midday sun reflecting against crystalline photovoltaic cells, ultra-clean engineering photography, teal and charcoal tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOq4mLOUv1kRjudHu8vzq7oTwNiSglqPPZwOrAAKNgjFkNKT1OGq5zN90D2vu2010dBtwN3shcDc451qilUFYfzYB1aPn4epeApGiNV7kdncRcxElhFjJbvt5dcUS1O1lQdzkysc6-hb4j-ASt-oGU7g0hENZOzT6IzhF7ahBxVJAG8jhBANkG8Vu9YnqS_zQqOQ6oloqwNm-fOdfiBoX8PIMGScDGYiYXeZIBLSmy"/>
+<div class="min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Seller</span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary font-semibold">
+<span class="material-symbols-outlined text-[14px]">verified</span> 4.96 Rating
+                </span>
+</div>
+<h3 class="font-title-md text-title-md text-primary font-bold truncate mt-0.5">Meghna Bio-Energy &amp; Solar</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-outline">location_on</span>
+                Substation 12, Mirpur DOHS • Micro-Grid #MG-404
+              </p>
+</div>
+</div>
+<!-- Parameter Spec Cards -->
+<div class="grid grid-cols-3 gap-space-sm">
+<div class="p-space-sm bg-surface-container rounded-lg">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Amount</span>
+<span class="font-headline-md text-headline-md text-primary font-bold mt-1 block">15.0 <span class="font-label-md text-label-md font-medium text-on-surface-variant">kWh</span></span>
+</div>
+<div class="p-space-sm bg-surface-container rounded-lg">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Price per unit</span>
+<span class="font-headline-md text-headline-md text-primary font-bold mt-1 block">৳8.40 <span class="font-label-md text-label-md font-medium text-on-surface-variant">/unit</span></span>
+</div>
+<div class="p-space-sm bg-surface-container rounded-lg">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Payment held</span>
+<span class="font-headline-md text-headline-md text-secondary font-bold mt-1 block">৳133.87</span>
+</div>
+</div>
+<!-- Converter Bridge Status Banner -->
+<div class="p-space-md rounded-xl bg-primary text-on-primary flex flex-col gap-space-sm shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-secondary-container">electrical_services</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold text-primary-fixed">Your solar device</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm font-semibold">Synchronized</span>
+</div>
+<div class="grid grid-cols-3 gap-space-sm pt-1">
+<div>
+<span class="font-label-sm text-label-sm text-primary-fixed-dim block">Frequency</span>
+<span class="font-body-lg text-body-lg font-bold text-on-primary">50.01 <span class="font-body-sm text-body-sm font-normal text-primary-fixed">Hz</span></span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-primary-fixed-dim block">Throughput</span>
+<span class="font-body-lg text-body-lg font-bold text-secondary-container">2.4 <span class="font-body-sm text-body-sm font-normal text-primary-fixed">kW</span></span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-primary-fixed-dim block">Line Loss Comp</span>
+<span class="font-body-lg text-body-lg font-bold text-on-primary">0.8% <span class="font-body-sm text-body-sm font-normal text-primary-fixed">comp</span></span>
+</div>
+</div>
+</div>
+</div>
+<!-- Visual Flow Telemetry & 6-Stage Timeline (7 cols) -->
+<div class="lg:col-span-7 flex flex-col justify-between space-y-space-md bg-surface-container-low p-space-md sm:p-space-lg rounded-xl">
+<!-- Live Realtime Telemetry Pulse Gauge -->
+<div>
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-secondary animate-ping"></span>
+<span class="font-title-md text-title-md text-primary font-bold">Dynamic Power Dispatch (74.6%)</span>
+</div>
+<span class="font-title-md text-title-md text-secondary font-bold tabular-nums">11.20 / 15.00 kWh</span>
+</div>
+<!-- Segmented animated gauge bar -->
+<div class="w-full h-4 bg-surface-container rounded-full overflow-hidden flex relative">
+<div class="h-full bg-secondary rounded-full transition-all duration-500 ease-out" style="width: 74.6%;"></div>
+<div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-[pulse_2s_infinite]"></div>
+</div>
+<div class="flex justify-between items-center mt-2 text-on-surface-variant font-label-sm text-label-sm">
+<span>Delivery pacing: ~2.4 kWh/hour</span>
+<span>Estimated release in 14 mins 32 secs</span>
+</div>
+</div>
+<!-- 6-Stage Execution Timeline -->
+<div class="pt-2">
+<h4 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold mb-4">
+              Order progress
+            </h4>
+<div class="relative flex flex-col space-y-4">
+<!-- Timeline vertical connecting line -->
+<div class="absolute left-4 top-2 bottom-2 w-0.5 bg-surface-variant"></div>
+<!-- Stage 1 -->
+<div class="relative flex items-start gap-space-md">
+<div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center z-10 shadow-sm">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<div class="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between py-0.5">
+<div>
+<p class="font-body-md text-body-md font-semibold text-primary">1. Ordered</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Bid accepted via Automated Matchmaker</p>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant sm:text-right mt-0.5 sm:mt-0 font-mono">14:10:02 BST</span>
+</div>
+</div>
+<!-- Stage 2 -->
+<div class="relative flex items-start gap-space-md">
+<div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center z-10 shadow-sm">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<div class="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between py-0.5">
+<div>
+<p class="font-body-md text-body-md font-semibold text-primary">2. Seller confirmed</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Seller confirmed by the local grid</p>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant sm:text-right mt-0.5 sm:mt-0 font-mono">14:11:15 BST</span>
+</div>
+</div>
+<!-- Stage 3 -->
+<div class="relative flex items-start gap-space-md">
+<div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center z-10 shadow-sm">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<div class="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between py-0.5">
+<div>
+<p class="font-body-md text-body-md font-semibold text-primary">3. Payment protected</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">৳133.87 held safely until delivery</p>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant sm:text-right mt-0.5 sm:mt-0 font-mono">14:11:28 BST</span>
+</div>
+</div>
+<!-- Stage 4 (Active Glowing) -->
+<div class="relative flex items-start gap-space-md">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center z-10 shadow-md ring-4 ring-secondary/20 animate-pulse">
+<span class="material-symbols-outlined text-[18px]">electric_bolt</span>
+</div>
+<div class="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between py-0.5 bg-surface-container-lowest p-2.5 rounded-lg shadow-sm">
+<div>
+<div class="flex items-center gap-1.5">
+<p class="font-body-md text-body-md font-bold text-secondary">4. Electricity flowing • Active</p>
+<span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface font-medium">11.20 of 15.00 kWh transferred (live updates)</p>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-semibold sm:text-right mt-1 sm:mt-0">Live Transmitting</span>
+</div>
+</div>
+<!-- Stage 5 -->
+<div class="relative flex items-start gap-space-md opacity-60">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-[16px]">speed</span>
+</div>
+<div class="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between py-0.5">
+<div>
+<p class="font-body-md text-body-md font-medium text-on-surface">5. Checking delivery</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Pending final dual-meter hash comparison</p>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant sm:text-right">Waiting for full delivery</span>
+</div>
+</div>
+<!-- Stage 6 -->
+<div class="relative flex items-start gap-space-md opacity-60">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-[16px]">account_balance_wallet</span>
+</div>
+<div class="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between py-0.5">
+<div>
+<p class="font-body-md text-body-md font-medium text-on-surface">6. Paid to seller</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Payment will be released to the seller</p>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant sm:text-right">Waiting</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Navigation Filters & Search Toolbar -->
+<section class="px-space-md sm:px-space-lg lg:px-space-xl mb-space-md">
+<div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-space-md">
+<!-- Filter Segmented Tabs -->
+<div class="flex items-center overflow-x-auto pb-1 xl:pb-0 gap-1 bg-surface-container-high/60 p-1.5 rounded-xl">
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md font-semibold shadow-sm whitespace-nowrap" type="button">
+          All (14)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap" type="button">
+          Buying (8)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap" type="button">
+          Selling (6)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap flex items-center gap-1.5" type="button">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+          On the way (2)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap" type="button">
+          Completed &amp; Settled (11)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap" type="button">
+          Issues (0)
+        </button>
+</div>
+<!-- Controls: Search & Date Range -->
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-sm">
+<div class="relative flex-1 sm:w-64">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-[20px] text-outline">search</span>
+<input class="w-full pl-9 pr-3 py-2 bg-surface-container-lowest text-on-surface font-body-sm text-body-sm rounded-lg shadow-sm placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-secondary/40" placeholder="Search Trade ID, Buyer / Seller..." type="text"/>
+</div>
+<div class="flex items-center gap-space-xs bg-surface-container-lowest px-3 py-2 rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">calendar_today</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium whitespace-nowrap">Oct 20 – Oct 26, 2024</span>
+<span class="material-symbols-outlined text-[16px] text-outline">expand_more</span>
+</div>
+<button class="px-3 py-2 bg-surface-container hover:bg-surface-container-highest text-primary font-label-md text-label-md rounded-lg flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+          Download history
+        </button>
+</div>
+</div>
+</section>
+<!-- Complete Trades History & Ledger Table -->
+<section class="px-space-md sm:px-space-lg lg:px-space-xl mb-space-2xl">
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3.5 px-space-md font-semibold">Trade ID</th>
+<th class="py-3.5 px-space-sm font-semibold">Type</th>
+<th class="py-3.5 px-space-md font-semibold">Buyer / Seller</th>
+<th class="py-3.5 px-space-md font-semibold text-right">Amount</th>
+<th class="py-3.5 px-space-md font-semibold text-right">Price</th>
+<th class="py-3.5 px-space-md font-semibold text-right">Total</th>
+<th class="py-3.5 px-space-md font-semibold">Timestamp</th>
+<th class="py-3.5 px-space-md font-semibold">Status</th>
+<th class="py-3.5 px-space-md font-semibold text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm divide-y divide-surface-container-high/60">
+<tr id="noResultsRow" style="display:none"><td class="py-10 text-center font-body-md text-body-md text-on-surface-variant" colspan="9">No trades match your filters.</td></tr>
+<!-- Row 1: Active In-Flight Buy (Matched with hero) -->
+<tr class="bg-secondary-container/10 hover:bg-secondary-container/20 transition-colors">
+<td class="py-4 px-space-md font-mono font-bold text-primary">
+                #TR-94827
+              </td>
+<td class="py-4 px-space-sm">
+<span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold">BUY</span>
+</td>
+<td class="py-4 px-space-md">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Meghna Bio-Energy &amp; Solar</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Mirpur DOHS • Substation 12</div>
+</td>
+<td class="py-4 px-space-md text-right font-medium text-on-surface">
+<span class="font-bold text-primary">15.0</span> kWh
+              </td>
+<td class="py-4 px-space-md text-right font-mono text-on-surface">
+                ৳8.40
+              </td>
+<td class="py-4 px-space-md text-right font-bold text-primary font-mono">
+                ৳133.87
+              </td>
+<td class="py-4 px-space-md text-on-surface-variant font-mono">
+                Today, 14:10:02
+              </td>
+<td class="py-4 px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+                  On the way (74%)
+                </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded hover:bg-surface-container text-secondary transition-colors" title="Inspect Telemetry" type="button">
+<span class="material-symbols-outlined text-[18px]">monitoring</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Download Token Slip" type="button">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Active In-Flight Sell -->
+<tr class="bg-secondary-container/10 hover:bg-secondary-container/20 transition-colors">
+<td class="py-4 px-space-md font-mono font-bold text-primary">
+                #TR-94825
+              </td>
+<td class="py-4 px-space-sm">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">SELL</span>
+</td>
+<td class="py-4 px-space-md">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Tariqul Islam (Residential)</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Sector 4, Uttara • Node #BP-619</div>
+</td>
+<td class="py-4 px-space-md text-right font-medium text-on-surface">
+<span class="font-bold text-primary">8.0</span> kWh
+              </td>
+<td class="py-4 px-space-md text-right font-mono text-on-surface">
+                ৳8.95
+              </td>
+<td class="py-4 px-space-md text-right font-bold text-primary font-mono">
+                ৳71.60
+              </td>
+<td class="py-4 px-space-md text-on-surface-variant font-mono">
+                Today, 13:45:18
+              </td>
+<td class="py-4 px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+                  In Delivery (92%)
+                </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded hover:bg-surface-container text-secondary transition-colors" title="Inspect Telemetry" type="button">
+<span class="material-symbols-outlined text-[18px]">monitoring</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Download Token Slip" type="button">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Settled Sell -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-4 px-space-md font-mono font-medium text-on-surface">
+                #TR-94819
+              </td>
+<td class="py-4 px-space-sm">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">SELL</span>
+</td>
+<td class="py-4 px-space-md">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Green Stitch Apparel Sub-node</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Tongi Industrial • Feed #IN-101</div>
+</td>
+<td class="py-4 px-space-md text-right font-medium text-on-surface">
+<span class="font-bold text-primary">24.5</span> kWh
+              </td>
+<td class="py-4 px-space-md text-right font-mono text-on-surface">
+                ৳8.15
+              </td>
+<td class="py-4 px-space-md text-right font-bold text-primary font-mono">
+                ৳199.68
+              </td>
+<td class="py-4 px-space-md text-on-surface-variant font-mono">
+                Today, 11:20:00
+              </td>
+<td class="py-4 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed/30 text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Settled
+                </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Inspect Details" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Download Slip" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Settled Buy -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-4 px-space-md font-mono font-medium text-on-surface">
+                #TR-94812
+              </td>
+<td class="py-4 px-space-sm">
+<span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold">BUY</span>
+</td>
+<td class="py-4 px-space-md">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Navana Solar Farms Ltd.</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Savar Solar Park • Substation 03</div>
+</td>
+<td class="py-4 px-space-md text-right font-medium text-on-surface">
+<span class="font-bold text-primary">30.0</span> kWh
+              </td>
+<td class="py-4 px-space-md text-right font-mono text-on-surface">
+                ৳7.90
+              </td>
+<td class="py-4 px-space-md text-right font-bold text-primary font-mono">
+                ৳237.00
+              </td>
+<td class="py-4 px-space-md text-on-surface-variant font-mono">
+                Today, 09:05:44
+              </td>
+<td class="py-4 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed/30 text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Settled
+                </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Inspect Details" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Download Slip" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Settled Buy -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-4 px-space-md font-mono font-medium text-on-surface">
+                #TR-94794
+              </td>
+<td class="py-4 px-space-sm">
+<span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold">BUY</span>
+</td>
+<td class="py-4 px-space-md">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Dr. Farhana Yasmin</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Banani Road 11 • Prosumer #782</div>
+</td>
+<td class="py-4 px-space-md text-right font-medium text-on-surface">
+<span class="font-bold text-primary">6.5</span> kWh
+              </td>
+<td class="py-4 px-space-md text-right font-mono text-on-surface">
+                ৳8.50
+              </td>
+<td class="py-4 px-space-md text-right font-bold text-primary font-mono">
+                ৳55.25
+              </td>
+<td class="py-4 px-space-md text-on-surface-variant font-mono">
+                Yesterday, 17:40:10
+              </td>
+<td class="py-4 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed/30 text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Settled
+                </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Inspect Details" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Download Slip" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 6: Settled Sell -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-4 px-space-md font-mono font-medium text-on-surface">
+                #TR-94770
+              </td>
+<td class="py-4 px-space-sm">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">SELL</span>
+</td>
+<td class="py-4 px-space-md">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Dhaka Clean Tech Hub</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Mohakhali Wireless • Feed #DH-304</div>
+</td>
+<td class="py-4 px-space-md text-right font-medium text-on-surface">
+<span class="font-bold text-primary">18.2</span> kWh
+              </td>
+<td class="py-4 px-space-md text-right font-mono text-on-surface">
+                ৳8.60
+              </td>
+<td class="py-4 px-space-md text-right font-bold text-primary font-mono">
+                ৳156.52
+              </td>
+<td class="py-4 px-space-md text-on-surface-variant font-mono">
+                Oct 24, 15:12:30
+              </td>
+<td class="py-4 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed/30 text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Settled
+                </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Inspect Details" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Download Slip" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Ledger Table Footer / Pagination -->
+<div class="p-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+          Showing <span class="font-semibold text-on-surface">1 – 6</span> of <span class="font-semibold text-on-surface">14</span> recorded ledger transactions
+        </span>
+<div class="flex items-center gap-1">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high text-label-sm font-label-sm font-semibold transition-colors disabled:opacity-40" disabled="" type="button">
+            Previous
+          </button>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-label-sm font-label-sm font-semibold" type="button">
+            1
+          </button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-label-sm font-label-sm font-semibold transition-colors" type="button">
+            2
+          </button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-label-sm font-label-sm font-semibold transition-colors" type="button">
+            3
+          </button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-label-sm font-label-sm font-semibold transition-colors" type="button">
+            Next
+          </button>
+</div>
+</div>
+</div>
+</section>
+</div>
+<script>
+  // Filter tabs, search and CSV export for the trades ledger
+  (function initTradesFilters() {
+      const searchInput = document.querySelector('input[placeholder="Search Trade ID, Buyer / Seller..."]');
+      const rows = Array.from(document.querySelectorAll('tbody tr')).filter(row => !row.id);
+      const emptyState = document.getElementById('noResultsRow');
+
+      function rowType(row) {
+        const badge = row.querySelector('td:nth-child(2) span');
+        return badge ? badge.textContent.trim().toUpperCase() : '';
+      }
+
+      function rowStatus(row) {
+        const status = row.querySelector('td:nth-child(8) span');
+        return status ? status.textContent.trim().toLowerCase() : '';
+      }
+
+      let activeFilter = 'all';
+      let searchTerm = '';
+
+      function applyFilters() {
+        let visible = 0;
+        rows.forEach(row => {
+          const type = rowType(row);
+          const status = rowStatus(row);
+          let matches = true;
+
+          if (activeFilter === 'buying') matches = type === 'BUY';
+          else if (activeFilter === 'selling') matches = type === 'SELL';
+          else if (activeFilter === 'on the way') matches = status.includes('on the way') || status.includes('in delivery');
+          else if (activeFilter === 'completed') matches = status.includes('completed') || status.includes('settled') || status.includes('delivered');
+          else if (activeFilter === 'issues') matches = status.includes('issue') || status.includes('failed') || status.includes('dispute');
+
+          if (matches && searchTerm) {
+            matches = row.textContent.toLowerCase().includes(searchTerm);
+          }
+
+          row.style.display = matches ? '' : 'none';
+          if (matches) visible++;
+        });
+
+        if (emptyState) emptyState.style.display = visible === 0 ? '' : 'none';
+      }
+
+      // Segmented filter tabs: visual toggle + row filtering
+      const filterButtons = Array.from(document.querySelectorAll('section button'))
+        .filter(button => button.textContent.includes('('));
+      filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          const parent = this.parentElement;
+          parent.querySelectorAll('button').forEach(btn => {
+            btn.className = 'px-3.5 py-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap';
+          });
+          this.className = 'px-3.5 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md font-semibold shadow-sm whitespace-nowrap';
+
+          const label = this.textContent.trim().toLowerCase();
+          if (label.startsWith('buying')) activeFilter = 'buying';
+          else if (label.startsWith('selling')) activeFilter = 'selling';
+          else if (label.includes('on the way')) activeFilter = 'on the way';
+          else if (label.startsWith('completed')) activeFilter = 'completed';
+          else if (label.startsWith('issues')) activeFilter = 'issues';
+          else activeFilter = 'all';
+          applyFilters();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          searchTerm = this.value.toLowerCase().trim();
+          applyFilters();
+        });
+      }
+
+      // Download visible trade history as CSV
+      const downloadBtn = Array.from(document.querySelectorAll('button'))
+        .find(btn => btn.textContent.includes('Download history'));
+      if (downloadBtn) {
+        downloadBtn.addEventListener('click', () => {
+          const header = ['Trade ID', 'Type', 'Counterparty', 'Amount (kWh)', 'Price (BDT)', 'Total (BDT)', 'Timestamp', 'Status'];
+          const lines = [header.join(',')];
+          rows.filter(row => row.style.display !== 'none').forEach(row => {
+            const cells = row.querySelectorAll('td');
+            if (cells.length < 8) return;
+            const counterparty = cells[2].querySelector('div');
+            const record = [
+              cells[0].textContent.trim(),
+              rowType(row),
+              counterparty ? counterparty.textContent.trim() : '',
+              cells[3].textContent.replace(/[^0-9.]/g, ''),
+              cells[4].textContent.replace(/[^0-9.]/g, ''),
+              cells[5].textContent.replace(/[^0-9.]/g, ''),
+              cells[6].textContent.trim(),
+              cells[7].textContent.trim()
+            ];
+            lines.push(record.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(','));
+          });
+          const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = 'biddut-pao-trade-history.csv';
+          link.click();
+          URL.revokeObjectURL(link.href);
+        });
+      }
+
+      applyFilters();
+    })();
+</script></main></div>
+<!-- Biddut Pao Connected Navigation Router -->
+<script src="/js/app.js"></script>
+</body>
+</html>
