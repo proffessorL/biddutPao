@@ -273,127 +273,90 @@
     }
   }
 
-  // ----- Shared sidebar (injected on every screen) -----
+  // ----- Shared sidebar (same look as the Home dashboard) -----
   const SIDEBAR_NAV = [
     {
-      section: 'Your energy',
-      items: [
-        { label: 'Overview', icon: 'home', href: '01_dashboard.html', dp: 'overview' },
-        { label: 'Buy electricity', icon: 'shopping_cart', href: '02_marketplace.html', dp: 'buy' },
-        { label: 'Sell electricity', icon: 'solar_power', href: '03_sell_electricity.html', dp: 'sell' },
-        { label: 'My orders', icon: 'list_alt', href: '04_live_trades.html', dp: 'orders' }
-      ]
+      label: 'Home', href: '01_dashboard.html', dp: 'home', activeFor: ['01_dashboard.html'],
+      icon: '<path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-width="2.2"></path>'
     },
     {
-      section: 'Money',
-      items: [
-        { label: 'Wallet & escrow', icon: 'account_balance_wallet', href: '05_wallet_escrow.html', dp: 'wallet' },
-        { label: 'Top up', icon: 'add_circle', href: '06_wallet_topup_modal.html', dp: 'topup' },
-        { label: 'Receipts & documents', icon: 'receipt_long', href: '07_receipt_modal.html', dp: 'receipts' }
-      ]
+      label: 'Marketplace', href: '02_marketplace.html', dp: 'marketplace', activeFor: ['02_marketplace.html'],
+      icon: '<path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" stroke-width="2"></path>'
     },
     {
-      section: 'Hardware',
-      items: [
-        { label: 'Device health', icon: 'health_and_safety', href: '09_converter_diagnostics.html', dp: 'device' },
-        { label: 'Profile & settings', icon: 'manage_accounts', href: '08_user_profile.html', dp: 'profile' }
-      ]
+      label: 'My Energy', href: '03_sell_electricity.html', dp: 'sell', activeFor: ['03_sell_electricity.html'],
+      icon: '<path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-width="2"></path>'
+    },
+    {
+      label: 'Wallet', href: '05_wallet_escrow.html', dp: 'wallet', activeFor: ['05_wallet_escrow.html', '06_wallet_topup_modal.html'],
+      icon: '<path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" stroke-width="2"></path>'
+    },
+    {
+      label: 'Transactions', href: '04_live_trades.html', dp: 'trades', activeFor: ['04_live_trades.html', '07_receipt_modal.html'],
+      icon: '<path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-width="2"></path>'
+    },
+    {
+      label: 'Settings', href: '08_user_profile.html', dp: 'profile', activeFor: ['08_user_profile.html', '09_converter_diagnostics.html'],
+      icon: '<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-width="2"></path><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-width="2"></path>'
     }
   ];
 
   function sidebarItemClass(active) {
     return active
-      ? 'group flex items-center gap-3 rounded-lg px-3 py-2.5 font-body-md text-body-md bg-primary-container text-on-primary font-semibold shadow-sm transition-all'
-      : 'group flex items-center gap-3 rounded-lg px-3 py-2.5 font-body-md text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all';
-  }
-
-  function showSidebarToast(message) {
-    let toast = document.getElementById('bp-sidebar-toast');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'bp-sidebar-toast';
-      toast.className = 'fixed bottom-5 left-4 z-[80] max-w-xs rounded-lg bg-surface-container-lowest px-space-md py-2.5 font-body-sm text-body-sm text-on-surface shadow-xl transition-all duration-300 opacity-0 pointer-events-none';
-      document.body.appendChild(toast);
-    }
-    toast.textContent = message;
-    requestAnimationFrame(() => toast.classList.remove('opacity-0', 'pointer-events-none'));
-    clearTimeout(showSidebarToast._timer);
-    showSidebarToast._timer = setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), 2600);
+      ? 'flex items-center gap-3.5 px-4 py-3 rounded-full bg-emerald-50 text-emerald-800 font-semibold text-sm transition-all duration-200'
+      : 'flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-50 font-medium text-sm transition-all';
   }
 
   function buildSidebar() {
     if (document.getElementById('bp-sidebar')) {
       return;
     }
+    if (document.querySelector('aside[data-purpose="sidebar"]')) {
+      return;
+    }
     const file = window.location.pathname.split('/').pop();
     const rail = document.createElement('aside');
     rail.id = 'bp-sidebar';
-    rail.className = 'fixed left-0 top-0 z-40 flex h-full w-16 flex-col border-r border-outline-variant/60 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.06)] lg:w-64';
+    rail.className = 'fixed inset-y-0 left-0 z-40 flex w-64 flex-col justify-between overflow-y-auto border-r border-slate-100 bg-white px-4 py-6 select-none shadow-[0_1px_8px_rgba(0,0,0,0.04)]';
     if (file === '06_wallet_topup_modal.html' || file === '07_receipt_modal.html') {
       rail.classList.add('z-[70]');
     }
 
-    let navHtml = '';
-    SIDEBAR_NAV.forEach(group => {
-      navHtml += '<div><p class="hidden px-3 pb-1 pt-2 font-label-sm text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant lg:block">' + group.section + '</p>';
-      navHtml += '<ul class="space-y-0.5">';
-      group.items.forEach(item => {
-        const active = item.href === file;
-        navHtml += '<li><a href="' + item.href + '" data-path="' + item.dp + '" title="' + item.label + '"' + (active ? ' aria-current="page"' : '') + ' class="' + sidebarItemClass(active) + '">'
-          + '<span class="material-symbols-outlined shrink-0 text-[20px]">' + item.icon + '</span>'
-          + '<span class="hidden truncate lg:inline">' + item.label + '</span></a></li>';
-      });
-      navHtml += '</ul></div>';
-    });
+    const navHtml = SIDEBAR_NAV.map(item => {
+      const active = item.activeFor.indexOf(file) !== -1;
+      const iconClass = active ? 'text-emerald-600' : 'text-slate-400';
+      return '<a href="' + item.href + '" data-path="' + item.dp + '" title="' + item.label + '"' + (active ? ' aria-current="page"' : '') + ' class="' + sidebarItemClass(active) + '">'
+        + '<svg class="w-5 h-5 ' + iconClass + '" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">' + item.icon + '</svg>'
+        + '<span>' + item.label + '</span></a>';
+    }).join('');
 
     rail.innerHTML =
-      '<div class="flex h-16 shrink-0 items-center gap-3 border-b border-outline-variant/60 px-3 lg:px-space-md">'
-      + '<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary-container text-on-secondary-container shadow-sm"><span class="material-symbols-outlined text-[20px]">bolt</span></div>'
-      + '<div class="hidden min-w-0 lg:block"><p class="truncate font-title-md text-title-md font-bold text-primary">Biddut Pao</p>'
-      + '<p class="truncate font-label-sm text-label-sm text-on-surface-variant">Peer-to-peer energy</p></div></div>'
-      + '<nav class="flex-1 space-y-3 overflow-y-auto px-2 py-3 lg:px-space-sm" aria-label="Primary">' + navHtml + '</nav>'
-      + '<div class="shrink-0 space-y-2 border-t border-outline-variant/60 p-2 lg:p-space-sm">'
-      + '<div class="hidden rounded-lg bg-surface-container p-2.5 lg:block">'
-      + '<div class="flex items-center gap-1.5 font-label-sm text-label-sm font-semibold text-secondary"><span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>Grid connected</div>'
-      + '<p class="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">Node BP-4821 &bull; 50.02 Hz</p></div>'
-      + '<div class="flex items-center justify-between gap-1">'
-      + '<button id="bp-help-btn" type="button" title="Help" class="flex flex-1 items-center justify-center gap-2 rounded-lg px-2 py-2 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all"><span class="material-symbols-outlined text-[20px]">help_outline</span><span class="hidden lg:inline">Help</span></button>'
-      + '<a id="bp-settings-btn" href="08_user_profile.html" data-path="settings" title="Settings" class="flex flex-1 items-center justify-center gap-2 rounded-lg px-2 py-2 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all"><span class="material-symbols-outlined text-[20px]">settings</span><span class="hidden lg:inline">Settings</span></a>'
-      + '<button id="bp-logout-btn" type="button" title="Log out" class="flex flex-1 items-center justify-center gap-2 rounded-lg px-2 py-2 font-label-md text-label-md text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-all"><span class="material-symbols-outlined text-[20px]">logout</span><span class="hidden lg:inline">Log out</span></button>'
-      + '</div></div>';
+      '<div class="space-y-8">'
+      + '<div class="flex items-center gap-3 px-3 cursor-pointer" data-path="home">'
+      + '<div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">'
+      + '<svg class="w-6 h-6 stroke-current stroke-2 fill-none" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"></path><path class="stroke-white" d="M12.5 8.5L9.5 13h4l-2 5" fill="none"></path></svg>'
+      + '</div>'
+      + '<span class="text-2xl font-bold tracking-tight text-slate-900">BiddutPao</span></div>'
+      + '<nav class="space-y-1.5" aria-label="Primary">' + navHtml + '</nav></div>'
+      + '<div class="space-y-4 px-1">'
+      + '<div class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#e5f8f0] to-[#c7f1df] p-5 text-center flex flex-col items-center">'
+      + '<div class="w-7 h-7 mb-2 text-emerald-700"><svg class="w-full h-full" fill="currentColor" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66C7.5 17.5 9.5 13.5 17 12V8m0-6C9.5 2 4 7.5 4 15c0 1.25.21 2.45.59 3.58C6.91 13.84 9.94 10 17 9V2m0 0a9 9 0 0 1 9 9c0 4.97-4.03 9-9 9v-2a7 7 0 0 0 7-7 7 7 0 0 0-7-7V2z"></path></svg></div>'
+      + '<h4 class="text-emerald-950 font-bold text-sm leading-tight px-2 mb-6">Greener<br/>Bangladesh<br/>Together</h4>'
+      + '<div class="w-full flex items-end justify-center h-20 -mb-2 opacity-85"><svg class="w-full h-full" viewBox="0 0 160 100"><polygon fill="#047857" opacity="0.9" points="80,5 74,90 86,90"></polygon><polygon fill="#059669" opacity="0.6" points="80,18 67,90 93,90"></polygon><polygon fill="#10b981" opacity="0.45" points="80,32 58,90 102,90"></polygon><polygon fill="#34d399" opacity="0.35" points="80,48 48,90 112,90"></polygon><circle cx="30" cy="95" fill="#10b981" opacity="0.4" r="30"></circle><circle cx="130" cy="95" fill="#10b981" opacity="0.4" r="35"></circle><circle cx="80" cy="98" fill="#059669" opacity="0.3" r="40"></circle></svg></div></div>'
+      + '<div class="text-center text-xs text-slate-400 font-medium tracking-wide">v1.0.0</div>'
+      + '</div>';
 
     document.body.prepend(rail);
 
     // Offset page content so nothing hides under the rail
     const shell = document.body.querySelector(':scope > div');
     if (shell) {
-      shell.classList.add('pl-16', 'lg:pl-64');
+      shell.classList.add('pl-64');
     }
     const header = document.querySelector('header');
     if (header) {
       header.classList.remove('left-0');
-      header.classList.add('left-16', 'lg:left-64');
-    }
-
-    const helpBtn = document.getElementById('bp-help-btn');
-    if (helpBtn) {
-      helpBtn.addEventListener('click', () => {
-        if (typeof window.openPortalHelp === 'function') {
-          window.openPortalHelp();
-        }
-      });
-    }
-    const logoutBtn = document.getElementById('bp-logout-btn');
-    if (logoutBtn) {
-      logoutBtn.addEventListener('click', () => showSidebarToast('Demo build: you stay signed in as Rahim Ahmed (BP-4821).'));
-    }
-    if (file === '08_user_profile.html') {
-      const settingsBtn = document.getElementById('bp-settings-btn');
-      if (settingsBtn) {
-        settingsBtn.classList.remove('text-on-surface-variant', 'hover:bg-surface-container', 'hover:text-on-surface');
-        settingsBtn.classList.add('bg-primary-container', 'text-on-primary', 'font-semibold', 'shadow-sm');
-        settingsBtn.setAttribute('aria-current', 'page');
-      }
+      header.classList.add('left-64');
     }
   }
 

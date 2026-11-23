@@ -5,10 +5,93 @@
       window.location.href = '/?screen=' + window.location.pathname;
     }
   </script><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><link rel="stylesheet" href="/css/tailwind.css"/><link rel="stylesheet" href="/css/app.css"/></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen"><div><header class="fixed top-0 left-0 right-0 h-20 bg-surface/90 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-space-xs px-3 py-1.5 bg-surface-container-lowest rounded-lg shadow-sm"><span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span><span class="font-label-sm text-label-sm text-on-surface font-semibold">Solar system:</span><span class="font-body-sm text-body-sm text-on-surface-variant">Online and ready</span></div><div class="flex items-center gap-1.5 px-3 py-1 bg-surface-container-low rounded-full text-secondary"><span class="material-symbols-outlined text-[16px]">offline_bolt</span><span class="font-label-sm text-label-sm font-semibold">Connected to your local grid</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-lowest px-3 py-1.5 rounded-lg shadow-sm"><span class="font-label-sm text-label-sm text-on-surface-variant">Available balance:</span><span class="font-title-md text-title-md text-primary font-bold"><span th:text="${walletBalance}">৳4,250.00</span></span></div><button aria-label="Notifications" class="relative p-2 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-surface-container-lowest"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="text-right hidden sm:block"><p class="font-body-md text-body-md font-semibold text-on-surface leading-tight"><span th:text="${prosumerName}">Rahim Ahmed</span></p><p class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Home with solar panels</p></div><img alt="Profile" class="w-9 h-9 rounded-full object-cover ring-2 ring-surface-container-highest" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUyuid-lrJZ4kFT4AScz1_OslgynSi9PKLVTgjlP9Pah92tpoSkP2MoJ2zMtnXc8ywNKMENvXM7J9uwr4FGOYK--n0aAZxWAdy7Hhjjbgb7MaPdyehTJY5UwyWyfvUzTF3E6QNbd87fDNLCQGu6xNkCC4erouK1Q-Rqy_xlJZRZCDWzxCRUuD2dxiX4VtxXPG311-ULpREDOH5yl_H35kcko0vP4NGOdIT0n4CGDfB"/></div></div></header><main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]"><div class="flex flex-col w-full">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><link rel="stylesheet" href="/css/tailwind.css"/><link rel="stylesheet" href="/css/app.css"/><style>
+/* ============ Biddut Pao — Sell page polish ============ */
+body{background:
+  radial-gradient(1200px 620px at 8% -12%, rgba(113,248,228,.24), transparent 58%),
+  radial-gradient(1000px 520px at 100% -4%, rgba(0,107,95,.09), transparent 55%),
+  #f4faff;}
+
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes aurora{0%{transform:translate3d(-4%,-3%,0) scale(1)}50%{transform:translate3d(4%,4%,0) scale(1.08)}100%{transform:translate3d(-2%,3%,0) scale(1.04)}}
+@keyframes sheen{0%{transform:translateX(-130%)}55%,100%{transform:translateX(230%)}}
+@keyframes growBar{from{height:0;opacity:.35}to{height:var(--h);opacity:1}}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+/* Top summary banner */
+.sell-hero{position:relative;isolation:isolate;overflow:hidden;
+  background:
+    radial-gradient(120% 150% at 0% 0%, rgba(113,248,228,.16), transparent 46%),
+    linear-gradient(135deg,#052a35 0%,#0a3b47 46%,#123b4a 100%);
+  animation:rise .5s cubic-bezier(.2,.7,.2,1) both;}
+.sell-hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.09) 46%,transparent 62%);
+  background-size:220% 100%;animation:sheen 7s ease-in-out infinite;}
+.metric-glass{background:rgba(255,255,255,.08);border:1px solid rgba(113,248,228,.16);
+  backdrop-filter:blur(10px);transition:transform .25s ease,box-shadow .25s ease;}
+.metric-glass:hover{transform:translateY(-3px);box-shadow:0 16px 34px -18px rgba(0,0,0,.55);}
+
+/* Panels enter */
+.panel-rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both;}
+
+/* Quantity slider — colour shifts with the value */
+.qty-block{background:linear-gradient(180deg,var(--tint,rgba(0,107,95,.05)),rgba(255,255,255,0));
+  border:1px solid rgba(0,107,95,.10);transition:background .35s ease,border-color .35s ease;}
+.qty-range{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:9999px;
+  outline:none;cursor:pointer;border:none;
+  background:
+    linear-gradient(90deg,var(--c1,#006b5f),var(--c2,#14b8a6)) left/var(--pct,72%) 100% no-repeat,
+    #d9e4eb;
+  box-shadow:0 0 0 0 rgba(0,107,95,0);
+  transition:box-shadow .3s ease;
+}
+.qty-range:hover{box-shadow:0 0 0 5px rgba(113,248,228,.20);}
+.qty-range:focus-visible{box-shadow:0 0 0 5px rgba(113,248,228,.30);}
+.qty-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:9999px;
+  background:#fff;border:4px solid var(--c2,#14b8a6);
+  box-shadow:0 0 0 4px rgba(255,255,255,.55),0 6px 18px -4px var(--glow,rgba(0,107,95,.6));
+  transition:transform .15s ease,border-color .3s ease,box-shadow .3s ease;}
+.qty-range:active::-webkit-slider-thumb{transform:scale(1.18);}
+.qty-range::-moz-range-thumb{width:22px;height:22px;border-radius:9999px;background:#fff;
+  border:4px solid var(--c2,#14b8a6);box-shadow:0 0 0 4px rgba(255,255,255,.55),0 6px 18px -4px var(--glow,rgba(0,107,95,.6));}
+.qty-readout{transition:transform .18s ease,color .3s ease,border-color .3s ease;}
+.qty-pop{animation:pop .28s ease;}
+
+/* Weekly sales chart */
+.sales-chart{position:relative;height:6.5rem;display:flex;align-items:flex-end;gap:.375rem;
+  padding:.75rem .5rem 0;border-radius:.5rem;overflow:hidden;
+  background:linear-gradient(180deg,#eef8ff,#eaf5fc);}
+.sales-grid{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(to top,rgba(0,107,95,.09) 1px,transparent 1px);background-size:100% 25%;}
+.sales-bar{position:relative;z-index:1;flex:1;height:var(--h);border-radius:6px 6px 2px 2px;
+  background:linear-gradient(180deg,#71f8e4,#0f9d8b 70%,#006b5f);
+  box-shadow:0 8px 16px -10px rgba(0,107,95,.75);
+  animation:growBar .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s);
+  transition:transform .2s ease,filter .2s ease;}
+.sales-bar:hover{transform:translateY(-3px);filter:brightness(1.14) saturate(1.15);}
+.sales-bar.is-today{background:linear-gradient(180deg,#d8fff8,#4edea3 55%,#006b5f);
+  box-shadow:0 0 0 2px rgba(113,248,228,.55),0 10px 24px -8px rgba(0,107,95,.85);}
+
+/* Progress meters animate on load */
+.progress-grow{transform-origin:left;animation:growX .8s cubic-bezier(.2,.8,.2,1) both;}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* Source selector hover */
+#sourceSelector label{transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease;}
+#sourceSelector label:hover{transform:translateY(-2px);}
+
+/* Publish button glow */
+#publishBtn{position:relative;overflow:hidden;
+  background-image:linear-gradient(120deg,#00584c,#00a58f 55%,#00c9ab);
+  box-shadow:0 14px 32px -14px rgba(0,107,95,.75);}
+#publishBtn::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 32%,rgba(255,255,255,.35) 46%,transparent 60%);
+  transform:translateX(-130%);animation:sheen 3.8s ease-in-out infinite;}
+#publishBtn>*{position:relative;z-index:1;}
+</style></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen"><div><header class="fixed top-0 left-0 right-0 h-20 bg-surface/90 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-space-xs px-3 py-1.5 bg-surface-container-lowest rounded-lg shadow-sm"><span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span><span class="font-label-sm text-label-sm text-on-surface font-semibold">Solar system:</span><span class="font-body-sm text-body-sm text-on-surface-variant">Online and ready</span></div><div class="flex items-center gap-1.5 px-3 py-1 bg-surface-container-low rounded-full text-secondary"><span class="material-symbols-outlined text-[16px]">offline_bolt</span><span class="font-label-sm text-label-sm font-semibold">Connected to your local grid</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-lowest px-3 py-1.5 rounded-lg shadow-sm"><span class="font-label-sm text-label-sm text-on-surface-variant">Available balance:</span><span class="font-title-md text-title-md text-primary font-bold"><span th:text="${walletBalance}">৳4,250.00</span></span></div><button aria-label="Notifications" class="relative p-2 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-surface-container-lowest"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="text-right hidden sm:block"><p class="font-body-md text-body-md font-semibold text-on-surface leading-tight"><span th:text="${prosumerName}">Rahim Ahmed</span></p><p class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Home with solar panels</p></div><img alt="Profile" class="w-9 h-9 rounded-full object-cover ring-2 ring-surface-container-highest" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUyuid-lrJZ4kFT4AScz1_OslgynSi9PKLVTgjlP9Pah92tpoSkP2MoJ2zMtnXc8ywNKMENvXM7J9uwr4FGOYK--n0aAZxWAdy7Hhjjbgb7MaPdyehTJY5UwyWyfvUzTF3E6QNbd87fDNLCQGu6xNkCC4erouK1Q-Rqy_xlJZRZCDWzxCRUuD2dxiX4VtxXPG311-ULpREDOH5yl_H35kcko0vP4NGOdIT0n4CGDfB"/></div></div></header><main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]"><div class="flex flex-col w-full">
 <div class="p-space-lg max-w-[1360px] mx-auto w-full space-y-space-lg">
 <!-- Top Summary Banner: Solar & Storage Export Hub -->
-<section class="relative overflow-hidden rounded-xl bg-primary-container text-on-primary shadow-sm">
+<section class="sell-hero relative overflow-hidden rounded-xl bg-primary-container text-on-primary shadow-sm">
 <div class="absolute -right-16 -top-24 w-80 h-80 rounded-full bg-secondary/15 blur-3xl pointer-events-none"></div>
 <div class="absolute -left-12 -bottom-20 w-64 h-64 rounded-full bg-tertiary-fixed/10 blur-2xl pointer-events-none"></div>
 <div class="relative p-space-lg flex flex-col xl:flex-row xl:items-center justify-between gap-space-lg">
@@ -27,7 +110,7 @@
 <!-- Metrics Cluster & Bridge Card -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-sm w-full xl:w-auto">
 <!-- Metric 1: Stored Reserve -->
-<div class="bg-surface-container-lowest/10 backdrop-blur-md p-space-md rounded-lg flex flex-col justify-between min-w-[170px]">
+<div class="metric-glass bg-surface-container-lowest/10 backdrop-blur-md p-space-md rounded-lg flex flex-col justify-between min-w-[170px]">
 <div class="flex items-center justify-between text-on-primary-container">
 <span class="font-label-sm text-label-sm">Your battery</span>
 <span class="material-symbols-outlined text-[18px] text-secondary-fixed">battery_charging_full</span>
@@ -41,7 +124,7 @@
 </div>
 </div>
 <!-- Metric 2: Solar now -->
-<div class="bg-surface-container-lowest/10 backdrop-blur-md p-space-md rounded-lg flex flex-col justify-between min-w-[170px]">
+<div class="metric-glass bg-surface-container-lowest/10 backdrop-blur-md p-space-md rounded-lg flex flex-col justify-between min-w-[170px]">
 <div class="flex items-center justify-between text-on-primary-container">
 <span class="font-label-sm text-label-sm">Solar now</span>
 <span class="material-symbols-outlined text-[18px] text-tertiary-fixed">solar_power</span>
@@ -55,7 +138,7 @@
 </div>
 </div>
 <!-- Bridge Status Card -->
-<div class="bg-surface-container-lowest/10 backdrop-blur-md p-space-md rounded-lg flex flex-col justify-between sm:col-span-2 lg:col-span-1 min-w-[210px]">
+<div class="metric-glass bg-surface-container-lowest/10 backdrop-blur-md p-space-md rounded-lg flex flex-col justify-between sm:col-span-2 lg:col-span-1 min-w-[210px]">
 <div class="flex items-center justify-between text-on-primary-container">
 <span class="font-label-sm text-label-sm">Your solar device</span>
 <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary-fixed">
@@ -74,7 +157,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
 <!-- LEFT COLUMN: Create Electricity Offer (7 Cols) -->
 <section class="lg:col-span-7 space-y-space-md">
-<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg space-y-space-lg">
+<div class="panel-rise bg-surface-container-lowest rounded-xl shadow-sm p-space-lg space-y-space-lg">
 <div class="flex items-center justify-between pb-space-sm border-b border-surface-container">
 <div class="space-y-0.5">
 <h2 class="font-title-md text-title-md text-on-surface font-bold flex items-center gap-2">
@@ -128,7 +211,7 @@
 </div>
 </div>
 <!-- Export Quantity -->
-<div class="space-y-space-sm p-space-md bg-surface-container-low rounded-lg">
+<div class="qty-block space-y-space-sm p-space-md bg-surface-container-low rounded-lg">
 <div class="flex items-center justify-between">
 <label class="font-label-md text-label-md font-semibold text-on-surface" for="exportQtyInput">
                   How much do you want to sell?
@@ -138,8 +221,8 @@
                 </button>
 </div>
 <div class="flex items-center gap-space-md">
-<input class="w-full accent-secondary cursor-pointer h-2 bg-surface-variant rounded-full" id="exportRange" max="24.8" min="2" step="0.5" type="range" value="20"/>
-<div class="relative min-w-[120px]">
+<input class="qty-range w-full" id="exportRange" max="24.8" min="2" step="0.5" type="range" value="20"/>
+<div class="qty-readout relative min-w-[120px]">
 <input class="w-full h-11 bg-surface-container-lowest rounded-lg px-3 font-title-md text-title-md text-on-surface font-bold focus:outline-none focus:ring-2 focus:ring-secondary text-right pr-12" id="exportQtyInput" max="24.8" min="1" step="0.1" type="number" value="20.0"/>
 <span class="absolute right-3 top-3 font-label-md text-label-md text-on-surface-variant pointer-events-none">kWh</span>
 </div>
@@ -243,7 +326,7 @@
 <!-- RIGHT COLUMN: Active & Published Selling Offers (5 Cols) -->
 <section class="lg:col-span-5 space-y-space-md">
 <!-- Live Offers Manager -->
-<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md space-y-space-md">
+<div class="panel-rise bg-surface-container-lowest rounded-xl shadow-sm p-space-md space-y-space-md">
 <div class="flex items-center justify-between pb-space-xs border-b border-surface-container">
 <div class="flex items-center gap-2">
 <span class="material-symbols-outlined text-secondary text-[22px]">swap_horizontal_circle</span>
@@ -278,7 +361,7 @@
 <span class="text-on-surface-variant">12 kWh Remaining</span>
 </div>
 <div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
-<div class="bg-secondary h-full rounded-full transition-all duration-500" style="width: 60%"></div>
+<div class="progress-grow bg-secondary h-full rounded-full transition-all duration-500" style="width: 60%"></div>
 </div>
 </div>
 <!-- Buyer Metadata -->
@@ -327,7 +410,7 @@
 <span>100% Filled</span>
 </div>
 <div class="w-full bg-surface-variant h-1.5 rounded-full overflow-hidden">
-<div class="bg-primary h-full rounded-full" style="width: 100%"></div>
+<div class="progress-grow bg-primary h-full rounded-full" style="width: 100%"></div>
 </div>
 </div>
 <div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-1">
@@ -339,7 +422,7 @@
 </div>
 </div>
 <!-- Historical Yield Summary Card -->
-<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md space-y-space-md">
+<div class="panel-rise bg-surface-container-lowest rounded-xl shadow-sm p-space-md space-y-space-md">
 <div class="flex items-center justify-between">
 <h3 class="font-label-md text-label-md font-bold text-on-surface uppercase tracking-wider">
               Last 30 days
@@ -369,14 +452,15 @@
 <span>Weekly sales</span>
 <span class="text-secondary font-semibold">Avg ৳8.94 / kWh</span>
 </div>
-<div class="h-16 w-full flex items-end gap-1.5 px-1 bg-surface-container-low rounded-lg pt-2">
-<div class="flex-1 bg-secondary/30 hover:bg-secondary rounded-t transition-all h-[45%]" title="Mon: 38 kWh"></div>
-<div class="flex-1 bg-secondary/40 hover:bg-secondary rounded-t transition-all h-[60%]" title="Tue: 44 kWh"></div>
-<div class="flex-1 bg-secondary/30 hover:bg-secondary rounded-t transition-all h-[35%]" title="Wed: 28 kWh"></div>
-<div class="flex-1 bg-secondary/60 hover:bg-secondary rounded-t transition-all h-[75%]" title="Thu: 56 kWh"></div>
-<div class="flex-1 bg-secondary/50 hover:bg-secondary rounded-t transition-all h-[65%]" title="Fri: 48 kWh"></div>
-<div class="flex-1 bg-secondary/80 hover:bg-secondary rounded-t transition-all h-[88%]" title="Sat: 64 kWh"></div>
-<div class="flex-1 bg-secondary hover:bg-secondary rounded-t transition-all h-[95%]" title="Sun (Today): 68 kWh"></div>
+<div class="sales-chart">
+<div class="sales-grid"></div>
+<div class="sales-bar" style="--h:45%;--d:.05s" title="Mon: 38 kWh"></div>
+<div class="sales-bar" style="--h:60%;--d:.12s" title="Tue: 44 kWh"></div>
+<div class="sales-bar" style="--h:35%;--d:.19s" title="Wed: 28 kWh"></div>
+<div class="sales-bar" style="--h:75%;--d:.26s" title="Thu: 56 kWh"></div>
+<div class="sales-bar" style="--h:65%;--d:.33s" title="Fri: 48 kWh"></div>
+<div class="sales-bar" style="--h:88%;--d:.40s" title="Sat: 64 kWh"></div>
+<div class="sales-bar is-today" style="--h:95%;--d:.47s" title="Sun (Today): 68 kWh"></div>
 </div>
 <div class="flex justify-between text-[10px] text-on-surface-variant px-1 font-label-sm">
 <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span class="font-bold text-secondary">Today</span>
@@ -384,7 +468,7 @@
 </div>
 </div>
 <!-- Microgrid Real-time Advisory Widget -->
-<div class="rounded-xl bg-gradient-to-br from-primary-container to-primary text-on-primary p-space-md space-y-space-xs shadow-sm">
+<div class="panel-rise rounded-xl bg-gradient-to-br from-primary-container to-primary text-on-primary p-space-md space-y-space-xs shadow-sm">
 <div class="flex items-center gap-2">
 <span class="material-symbols-outlined text-secondary-fixed text-[20px]">bolt</span>
 <span class="font-label-md text-label-md font-bold text-secondary-fixed">Substation #BP-702 Advisory</span>
@@ -429,9 +513,45 @@
         netRevenueText.textContent = '৳' + net.toFixed(2);
       }
 
+      const qtyBlock = document.querySelector('.qty-block');
+      const qtyReadout = document.querySelector('.qty-readout');
+
+      // Repaint the quantity slider: the fill grows and its colour warms up
+      function paintQuantityBar() {
+        const min = parseFloat(exportRange.min);
+        const max = parseFloat(exportRange.max);
+        const val = parseFloat(exportRange.value) || min;
+        const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+        const t = pct / 100;
+        // Stay on-palette: deep teal -> brand teal -> bright mint as quantity grows
+        const mix = (a, b) => Math.round(a + (b - a) * t);
+        const c1 = 'rgb(' + mix(0, 0) + ',' + mix(77, 165) + ',' + mix(67, 143) + ')';
+        const c2 = 'rgb(' + mix(20, 113) + ',' + mix(184, 248) + ',' + mix(166, 228) + ')';
+        const glow = 'rgba(0, 201, 171, ' + (0.35 + 0.35 * t).toFixed(2) + ')';
+        const tintA = (0.04 + t * 0.16).toFixed(3);
+        exportRange.style.setProperty('--pct', pct + '%');
+        exportRange.style.setProperty('--c1', c1);
+        exportRange.style.setProperty('--c2', c2);
+        exportRange.style.setProperty('--glow', glow);
+        if (qtyBlock) {
+          qtyBlock.style.setProperty('--tint', 'rgba(0, 201, 171, ' + tintA + ')');
+        }
+        exportQtyInput.style.borderColor = 'rgba(0, 165, 143, .55)';
+        exportQtyInput.style.boxShadow = '0 0 0 3px rgba(0, 201, 171, ' + (0.10 + 0.12 * t).toFixed(3) + ')';
+      }
+
+      function popReadout() {
+        if (!qtyReadout) return;
+        qtyReadout.classList.remove('qty-pop');
+        void qtyReadout.offsetWidth;
+        qtyReadout.classList.add('qty-pop');
+      }
+
       // Sync Slider and Input
       exportRange.addEventListener('input', function() {
         exportQtyInput.value = parseFloat(this.value).toFixed(1);
+        paintQuantityBar();
+        popReadout();
         calculateRevenue();
       });
 
@@ -440,12 +560,15 @@
         if (isNaN(val)) val = 0;
         if (val > 24.8) val = 24.8;
         exportRange.value = val;
+        paintQuantityBar();
         calculateRevenue();
       });
 
       quickMaxBtn.addEventListener('click', function() {
         exportRange.value = 24.8;
         exportQtyInput.value = '24.8';
+        paintQuantityBar();
+        popReadout();
         calculateRevenue();
       });
 
@@ -496,6 +619,7 @@
       });
 
       calculateRevenue();
+      paintQuantityBar();
     })();
   </script>
 </div></main></div>
