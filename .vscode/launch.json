@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-BiddutpaoApplication<biddutpao>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.biddutpao.biddutpao.BiddutpaoApplication",
+            "projectName": "biddutpao",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
