@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="web_dashboard" name="shell-type"/>
+  <title>BiddutPao - Peer-to-Peer Energy Dashboard</title>
+  <script>
+    if (window.parent === window) {
+      window.location.href = '/?screen=' + window.location.pathname;
+    }
+  </script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <!-- Local Compiled Tailwind CSS & Shared App Styles -->
+  <link rel="stylesheet" href="/css/tailwind.css"/>
+  <link rel="stylesheet" href="/css/app.css"/>
+  <!-- Custom Styles for Complex Components & Canvas Rendering -->
+  <style data-purpose="custom-ui-effects">
+    body {
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    /* Circular Progress Bar Ring */
+    .radial-progress-ring {
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    .shadow-soft {
+      box-shadow: 0 4px 20px -2px rgba(16, 185, 129, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+    }
+    .shadow-card {
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+    /* Orders + Grid status card effects */
+    @keyframes ringDraw { from { stroke-dashoffset: 251.2; } }
+    @keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes dashMove { to { stroke-dashoffset: -56; } }
+    @keyframes shimmerBar { 0% { transform: translateX(-120%); } 100% { transform: translateX(240%); } }
+    @keyframes statusPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, .45); } 50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); } }
+    .ring-progress { animation: ringDraw 1.4s cubic-bezier(.3, .8, .3, 1) .25s both; filter: drop-shadow(0 0 6px rgba(16, 185, 129, .45)); }
+    .order-bar-fill { position: relative; overflow: hidden; }
+    .order-bar-fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .7) 50%, transparent 70%); transform: translateX(-120%); animation: shimmerBar 2.6s ease-in-out infinite; }
+    .grid-blob { animation: floatSoft 7s ease-in-out infinite; }
+    .grid-wave-path { stroke-dasharray: 8 6; animation: dashMove 3s linear infinite; }
+    .status-pulse { animation: statusPulse 2.2s ease-in-out infinite; }
+    /* Nearby offer tiles + wallet strip */
+    @keyframes cardRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .offer-tile { position: relative; overflow: hidden; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; animation: cardRise .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+    .offer-tile:nth-child(2) { animation-delay: .07s; }
+    .offer-tile:nth-child(3) { animation-delay: .14s; }
+    .offer-tile::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, #059669, #34d399, #71f8e4); transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
+    .offer-tile:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -20px rgba(5, 150, 105, .45); border-color: #a7f3d0; }
+    .offer-tile:hover::before { transform: scaleX(1); }
+    .offer-tile img { transition: transform .45s ease; }
+    .offer-tile:hover img { transform: scale(1.06); }
+    .btn-buy { position: relative; overflow: hidden; background-image: linear-gradient(120deg, #015843, #059669); box-shadow: 0 8px 18px -8px rgba(1, 88, 67, .7); transition: transform .2s ease, box-shadow .2s ease; }
+    .btn-buy:hover { transform: translateY(-1px); box-shadow: 0 12px 24px -8px rgba(1, 88, 67, .9); }
+    .btn-buy::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .35) 48%, transparent 66%); transform: translateX(-130%); transition: transform .5s ease; }
+    .btn-buy:hover::after { transform: translateX(130%); }
+    .wallet-strip { position: relative; overflow: hidden; }
+    .wallet-strip::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, #059669, #71f8e4); }
+  </style>
+</head>
+<body class="font-sans antialiased bg-[#fbfdfc] min-h-screen text-slate-800">
+<!-- BEGIN: AppLayoutContainer -->
+<div class="flex min-h-screen">
+<!-- BEGIN: LeftSidebar -->
+<aside class="sticky top-0 h-screen overflow-y-auto w-64 bg-white border-r border-slate-100 flex flex-col justify-between py-6 px-4 shrink-0 select-none" data-purpose="sidebar">
+<!-- Top Section: Brand & Nav Links -->
+<div class="space-y-8">
+<!-- Logo -->
+<div class="flex items-center gap-3 px-3 cursor-pointer" data-path="home">
+<div class="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+<!-- Lightning / Eco Roof Icon -->
+<svg class="w-6 h-6 stroke-current stroke-2 fill-none" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"></path>
+<path class="stroke-white" d="M12.5 8.5L9.5 13h4l-2 5" fill="none"></path>
+</svg>
+</div>
+<span class="text-2xl font-bold tracking-tight text-slate-900">BiddutPao</span>
+</div>
+<!-- Navigation Menu -->
+<nav class="space-y-1.5" data-purpose="navigation-items">
+<!-- Home (Active) -->
+<a class="flex items-center gap-3.5 px-4 py-3 rounded-full bg-emerald-50 text-emerald-800 font-semibold text-sm transition-all duration-200" href="/screens/01_dashboard.html" data-path="home">
+<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+</svg>
+<span>Home</span>
+</a>
+<!-- Marketplace -->
+<a class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-50 font-medium text-sm transition-all" href="/screens/02_marketplace.html" data-path="marketplace">
+<svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Marketplace</span>
+</a>
+<!-- My Energy -->
+<a class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-50 font-medium text-sm transition-all" href="/screens/03_sell_electricity.html" data-path="sell">
+<svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>My Energy</span>
+</a>
+<!-- Wallet -->
+<a class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-50 font-medium text-sm transition-all" href="/screens/05_wallet_escrow.html" data-path="wallet">
+<svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Wallet</span>
+</a>
+<!-- Transactions -->
+<a class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-50 font-medium text-sm transition-all" href="/screens/04_live_trades.html" data-path="trades">
+<svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Transactions</span>
+</a>
+<!-- Settings -->
+<a class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-50 font-medium text-sm transition-all" href="/screens/08_user_profile.html" data-path="profile">
+<svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Decorative Card & Version -->
+<div class="space-y-4 px-1" data-purpose="sidebar-footer">
+<!-- Greener Bangladesh Together Card -->
+<div class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#e5f8f0] to-[#c7f1df] p-5 text-center flex flex-col items-center">
+<div class="w-7 h-7 mb-2 text-emerald-700">
+<!-- Leaf Icon -->
+<svg class="w-full h-full" fill="currentColor" viewBox="0 0 24 24">
+<path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66C7.5 17.5 9.5 13.5 17 12V8m0-6C9.5 2 4 7.5 4 15c0 1.25.21 2.45.59 3.58C6.91 13.84 9.94 10 17 9V2m0 0a9 9 0 0 1 9 9c0 4.97-4.03 9-9 9v-2a7 7 0 0 0 7-7 7 7 0 0 0-7-7V2z"></path>
+</svg>
+</div>
+<h4 class="text-emerald-950 font-bold text-sm leading-tight px-2 mb-6">Greener<br/>Bangladesh<br/>Together</h4>
+<!-- Graphic Silhouette of National Monument & Trees -->
+<div class="w-full flex items-end justify-center h-20 -mb-2 opacity-85">
+<svg class="w-full h-full fill-emerald-600/50" viewBox="0 0 160 100">
+<!-- Smriti Soudho Monument stylized triangle layers -->
+<polygon fill="#047857" opacity="0.9" points="80,5 74,90 86,90"></polygon>
+<polygon fill="#059669" opacity="0.6" points="80,18 67,90 93,90"></polygon>
+<polygon fill="#10b981" opacity="0.45" points="80,32 58,90 102,90"></polygon>
+<polygon fill="#34d399" opacity="0.35" points="80,48 48,90 112,90"></polygon>
+<!-- Green Rolling Hills & Trees -->
+<circle cx="30" cy="95" fill="#10b981" opacity="0.4" r="30"></circle>
+<circle cx="130" cy="95" fill="#10b981" opacity="0.4" r="35"></circle>
+<circle cx="80" cy="98" fill="#059669" opacity="0.3" r="40"></circle>
+</svg>
+</div>
+</div>
+<div class="text-center text-xs text-slate-400 font-medium tracking-wide">
+  v1.0.0
+</div>
+</div>
+</aside>
+<!-- END: LeftSidebar -->
+<!-- BEGIN: MainContentArea -->
+<main class="flex-1 px-8 py-7 overflow-y-auto">
+<!-- Top Greetings & Status Header -->
+<header class="flex items-center justify-between mb-7" data-purpose="top-header">
+<div>
+<h1 class="text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+  Good morning, <span th:text="${prosumerName}">Rahim Ahmed</span> 
+  <span class="inline-block origin-bottom-right hover:rotate-12 transition-transform">👋</span>
+</h1>
+<p class="text-slate-500 text-sm mt-0.5 font-medium">Here's what's happening with your energy today.</p>
+</div>
+<div class="flex items-center gap-3">
+<!-- Status Badge -->
+<div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-800 text-xs font-semibold">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+All Systems Online
+</div>
+<!-- User Profile Avatar -->
+<img alt="Rahim Ahmed profile picture" class="w-10 h-10 rounded-full object-cover shadow-sm cursor-pointer hover:opacity-90 transition ring-2 ring-white" data-path="profile" src="/photos/profile.png" title="View Profile"/>
+</div>
+</header>
+<!-- BEGIN: HeroBannerCard -->
+<section class="relative rounded-3xl bg-gradient-to-r from-[#e7f9f0] via-[#e2f7ed] to-[#d6f5e8] p-7 mb-6 overflow-hidden border border-emerald-100/60 shadow-card" data-purpose="energy-overview-banner" style="background-image:linear-gradient(90deg,rgba(5,42,53,.92) 0%,rgba(8,54,66,.80) 30%,rgba(16,59,74,.48) 50%,rgba(20,60,75,0) 74%),url('/photos/hero.png');background-size:cover;background-position:center;">
+<div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+<!-- Metric 1: Energy Used Today -->
+<div class="md:col-span-4 flex items-start gap-4">
+<div class="w-12 h-12 rounded-2xl bg-white/90 backdrop-blur shadow-sm flex items-center justify-center text-emerald-600 shrink-0">
+<svg class="w-6 h-6 fill-emerald-500" viewBox="0 0 24 24">
+<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+</svg>
+</div>
+<div>
+<span class="text-xs font-medium text-emerald-200 uppercase tracking-wide" style="text-shadow:0 1px 3px rgba(0,0,0,.5)">Energy Used Today</span>
+<div class="flex items-baseline gap-1.5 mt-0.5">
+<span class="text-3xl font-extrabold text-white tracking-tight" style="text-shadow:0 1px 4px rgba(0,0,0,.55)" th:text="${energyIntakeKwh}">12.4</span>
+<span class="text-base font-bold text-emerald-200" style="text-shadow:0 1px 3px rgba(0,0,0,.5)">kWh</span>
+</div>
+<p class="text-xs text-emerald-200 font-medium mt-1" style="text-shadow:0 1px 3px rgba(0,0,0,.5)">Cost: <span class="font-semibold text-white" style="text-shadow:0 1px 3px rgba(0,0,0,.55)" th:text="${energyIntakeCost}">৳112.50</span></p>
+</div>
+</div>
+<!-- Vertical Divider line for desktop -->
+<div class="hidden md:block w-px h-16 bg-white/25"></div>
+<!-- Metric 2: Your Power Status -->
+<div class="md:col-span-4 flex items-start gap-4">
+<div class="w-12 h-12 rounded-2xl bg-white/90 backdrop-blur shadow-sm flex items-center justify-center text-emerald-700 shrink-0">
+<svg class="w-6 h-6 stroke-emerald-600 fill-none" stroke-width="2" viewBox="0 0 24 24">
+<path d="M3 12l9-8 9 8v8a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4H9v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="w-full max-w-[210px]">
+<span class="text-xs font-medium text-emerald-200 uppercase tracking-wide" style="text-shadow:0 1px 3px rgba(0,0,0,.5)">Your Power Status</span>
+<div class="flex items-baseline gap-1.5 mt-0.5">
+<span class="text-3xl font-extrabold text-white tracking-tight" style="text-shadow:0 1px 4px rgba(0,0,0,.55)" th:text="${gridDrawKw}">1.8</span>
+<span class="text-base font-bold text-emerald-200" style="text-shadow:0 1px 3px rgba(0,0,0,.5)">kW</span>
+</div>
+<!-- Load percentage tag & meter -->
+<div class="flex items-center gap-2 mt-2">
+<span class="text-[11px] font-bold text-emerald-800 bg-emerald-100/90 px-2 py-0.5 rounded-full">36% load</span>
+<div class="flex-1 bg-white/25 h-2 rounded-full overflow-hidden">
+<div class="h-full rounded-full" style="width: 36%;background-color:#71f8e4;box-shadow:0 0 10px rgba(113,248,228,.6);"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: HeroBannerCard -->
+<!-- BEGIN: ActionCardsRow -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6" data-purpose="primary-action-cards">
+<!-- Action: Buy Electricity -->
+<div class="bg-white rounded-3xl p-6 border border-white/15 shadow-card hover:shadow-soft transition-all duration-300 flex flex-col justify-between cursor-pointer group" data-path="marketplace" style="background-image:linear-gradient(90deg,rgba(4,47,46,.92) 0%,rgba(6,95,70,.80) 30%,rgba(16,185,129,.42) 55%,rgba(16,185,129,0) 78%),url('/photos/buy.png');background-size:cover;background-position:center;">
+<div class="flex items-start justify-between">
+<div class="flex items-start gap-4">
+<div class="w-20 h-20 rounded-2xl bg-emerald-100/70 flex items-center justify-center text-emerald-600 shrink-0">
+<!-- Buy Logo -->
+<img alt="Buy electricity" class="w-16 h-16 object-contain" src="/photos/buyLogo.png"/>
+</div>
+<div>
+<h3 class="text-base font-bold text-white group-hover:text-emerald-200 transition">Buy Electricity</h3>
+<p class="text-xs text-emerald-100/90 mt-1 max-w-[210px] leading-relaxed">Get power from nearby homes and businesses.</p>
+</div>
+</div>
+<div class="w-8 h-8 rounded-full bg-white/15 group-hover:bg-white/25 text-white flex items-center justify-center transition">
+<svg class="w-4 h-4 stroke-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+<div class="mt-5 pt-3 border-t border-white/20 text-xs text-emerald-100/85 font-medium flex items-center gap-1.5">
+<span>From</span>
+<span class="text-white font-bold">৳8.50 /unit</span>
+<span class="text-white/40">•</span>
+<span class="font-semibold text-white">186.4</span>
+<span>kWh Live</span>
+</div>
+</div>
+<!-- Action: Sell Your Extra Power -->
+<div class="bg-gradient-to-r from-amber-50/50 to-orange-50/40 bg-white rounded-3xl p-6 border border-white/15 shadow-card hover:shadow-soft transition-all duration-300 flex flex-col justify-between cursor-pointer group" data-path="sell" style="background-image:linear-gradient(90deg,rgba(120,53,15,.80) 0%,rgba(180,83,9,.60) 30%,rgba(217,119,6,.32) 55%,rgba(245,158,11,0) 78%),url('/photos/sell.png');background-size:cover;background-position:center;">
+<div class="flex items-start justify-between">
+<div class="flex items-start gap-4">
+<div class="w-20 h-20 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-600 shrink-0">
+<!-- Sell Logo -->
+<img alt="Sell electricity" class="w-16 h-16 object-contain" src="/photos/sellLogo.png"/>
+</div>
+<div>
+<h3 class="text-base font-bold text-white group-hover:text-amber-200 transition">Sell Your Extra Power</h3>
+<p class="text-xs text-amber-100/90 mt-1 max-w-[210px] leading-relaxed">Turn your extra solar or battery power into money.</p>
+</div>
+</div>
+<div class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center group-hover:bg-white/25 transition">
+<svg class="w-4 h-4 stroke-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+<div class="mt-5 pt-3 border-t border-white/20 text-xs text-amber-100/85 font-medium flex items-center gap-1.5">
+<span>Net Surplus:</span>
+<span class="text-amber-200 font-bold"><span th:text="${surplusKwh}">24.8</span> kWh</span>
+<span class="text-white/40">•</span>
+<span>You could earn</span>
+<span class="text-amber-200 font-bold">৳220.72</span>
+</div>
+</div>
+</section>
+<!-- END: ActionCardsRow -->
+<!-- BEGIN: OrdersAndGridRow -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6" data-purpose="status-and-orders-section">
+<!-- Card 1: Your Orders -->
+<div class="relative bg-white rounded-3xl p-6 border border-slate-100 shadow-card overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-soft">
+<div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-emerald-50 blur-2xl pointer-events-none"></div>
+<div class="relative flex items-center justify-between mb-5">
+<div class="flex items-center gap-2.5">
+<span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</span>
+<h3 class="text-base font-bold text-slate-900">Your Orders</h3>
+</div>
+<a class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 transition-colors cursor-pointer" href="/screens/04_live_trades.html" data-path="trades">
+  View All <span>→</span>
+</a>
+</div>
+<div class="relative flex items-center gap-6">
+<!-- Progress Radial Meter (72%) -->
+<div class="relative w-24 h-24 flex items-center justify-center shrink-0">
+<svg class="w-24 h-24 radial-progress-ring" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="orderRing" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#34d399"></stop>
+<stop offset="100%" stop-color="#059669"></stop>
+</linearGradient>
+</defs>
+<circle cx="50" cy="50" fill="none" r="40" stroke="#ecfdf5" stroke-width="8"></circle>
+<circle class="ring-progress" cx="50" cy="50" fill="none" r="40" stroke="url(#orderRing)" stroke-linecap="round" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-xl font-extrabold text-slate-900 leading-none">72%</span>
+<span class="text-[10px] font-semibold text-emerald-600 mt-0.5">filled</span>
+</div>
+</div>
+<!-- Order Details -->
+<div class="flex-1">
+<div class="flex flex-wrap items-center gap-2">
+<span class="text-sm font-bold text-slate-900">Transfer in Progress</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 status-pulse"></span> Live
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 mt-1">
+<span class="text-lg font-extrabold text-slate-900">8.5 kWh</span>
+<span class="text-xs text-slate-500 font-semibold">@ ৳9.20</span>
+</div>
+<p class="text-xs text-slate-400 font-medium mt-0.5">Apex Solar Micro-Farm</p>
+<!-- Progress bar -->
+<div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-3">
+<div class="order-bar-fill h-full rounded-full" style="width: 72%;background-image:linear-gradient(90deg,#34d399,#059669);"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2: Grid Status -->
+<div class="relative bg-gradient-to-br from-[#effcf5] via-white to-[#e8f9f0] rounded-3xl p-6 border border-emerald-100/70 shadow-card overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-soft">
+<div class="grid-blob absolute -right-14 -top-14 w-48 h-48 rounded-full bg-emerald-200/40 blur-3xl pointer-events-none"></div>
+<div class="grid-blob absolute -left-10 -bottom-16 w-40 h-40 rounded-full bg-teal-200/30 blur-3xl pointer-events-none" style="animation-delay:1.5s"></div>
+<div class="relative flex items-center justify-between mb-4">
+<div class="flex items-center gap-2.5">
+<span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+<!-- Electrical Tower Icon -->
+<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+<path d="M12 2l-2 5h4l-2-5zm-3 6l-1.5 4h9L15 8H9zm-2 5l-2 5h14l-2-5H7zm-3 6l-2 4h1a1 1 0 0 0 1-1v-3H4zm14 0v3a1 1 0 0 0 1 1h1l-2-4h-0zm-6.5-4h-3l-1.5 4h6l-1.5-4z"></path>
+</svg>
+</span>
+<div>
+<div class="text-base font-bold text-emerald-900 leading-tight">Grid Status</div>
+<div class="text-[10px] text-emerald-600 font-semibold uppercase tracking-wide">Live telemetry</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-800 text-[11px] font-bold status-pulse">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+  Optimal
+</div>
+</div>
+<div class="relative space-y-2 text-xs z-10">
+<div class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-white/70 backdrop-blur border border-emerald-100/60">
+<span class="text-slate-500 font-medium">Grid Voltage</span>
+<span class="font-bold text-slate-800"><span th:text="${busVoltage}">230.4</span> V <span class="text-emerald-600 font-semibold">(99.8%)</span></span>
+</div>
+<div class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-white/70 backdrop-blur border border-emerald-100/60">
+<span class="text-slate-500 font-medium">Frequency</span>
+<span class="font-bold text-slate-800"><span th:text="${gridFrequency}">50.02</span> Hz</span>
+</div>
+<div class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-white/70 backdrop-blur border border-emerald-100/60">
+<span class="text-slate-500 font-medium">Power Factor</span>
+<span class="font-bold text-slate-800">0.96 <span class="text-slate-400 font-normal">pf</span></span>
+</div>
+</div>
+<!-- Animated Grid Waveform -->
+<div class="relative h-16 mt-3">
+<svg class="w-full h-full" fill="none" preserveAspectRatio="none" viewBox="0 0 180 60">
+<defs>
+<linearGradient id="gridWave" x1="0" x2="1" y1="0" y2="0">
+<stop offset="0%" stop-color="#34d399"></stop>
+<stop offset="100%" stop-color="#0d9488"></stop>
+</linearGradient>
+<linearGradient id="gridWaveFill" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#34d399" stop-opacity="0.32"></stop>
+<stop offset="100%" stop-color="#34d399" stop-opacity="0"></stop>
+</linearGradient>
+</defs>
+<path d="M0 45 C30 45 45 42 65 35 C85 28 100 15 120 18 C140 21 155 45 180 35 L180 60 L0 60 Z" fill="url(#gridWaveFill)"></path>
+<path class="grid-wave-path" d="M0 45 C30 45 45 42 65 35 C85 28 100 15 120 18 C140 21 155 45 180 35" stroke="url(#gridWave)" stroke-linecap="round" stroke-width="2.5"></path>
+</svg>
+</div>
+</div>
+</section>
+<!-- END: OrdersAndGridRow -->
+<!-- BEGIN: NearbyElectricityOffers -->
+<section class="bg-white rounded-3xl p-6 border border-slate-100 shadow-card mb-6" data-purpose="nearby-offers-feed">
+<!-- Section Title & Link -->
+<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+<div class="flex items-center gap-2.5">
+<span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+<path clip-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" fill-rule="evenodd"></path>
+</svg>
+</span>
+<h3 class="text-base font-bold text-slate-900">Nearby Electricity Offers</h3>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-100 text-[11px] text-slate-500 font-semibold">
+<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" fill-rule="evenodd"></path></svg>
+  Dhanmondi R/A
+</span>
+</div>
+<a class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 transition-colors cursor-pointer" href="/screens/02_marketplace.html" data-path="marketplace">
+  See All <span>→</span>
+</a>
+</div>
+<!-- Cards List -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+<!-- Offer Card 1 -->
+<div class="offer-tile border border-slate-100 rounded-2xl p-4 flex flex-col justify-between bg-white shadow-sm">
+<div class="flex items-start gap-3">
+<div class="relative shrink-0">
+<img alt="Solar Rooftop Array" class="w-16 h-16 rounded-xl object-cover shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFCUJ3R-arHHi4nzzjMsV8KfE7tsua9tSt-7g5M6i0mQlbU8fl47XPpwad-z8M2vikGwK3n3aC3aH1FEOQFwiT22uMNecjhJCAnamZtf5W2wyqIW_nKv2gpP55LtoyOS671ZH9_6nHIsHzLEce75HrnjqwmS4zY6DqYMz9e5ARLGEod6CYrSOMLPaVLj58Ng6kM_pdFPt00EhcKSq2PX4b1kHJsdEJ0CV4bvZHZA"/>
+<span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white shadow flex items-center justify-center text-emerald-600">
+<svg class="w-3 h-3 fill-current" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+</span>
+</div>
+<div class="min-w-0">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 mb-1">
+<svg class="w-2.5 h-2.5 fill-current" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+  Verified
+</span>
+<h4 class="text-xs font-bold text-slate-900 truncate">GreenPower Rooftop Array #104</h4>
+<p class="text-[11px] text-slate-400 mt-1 truncate">📍 Dhanmondi R/A • Feed #4</p>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
+<div>
+<span class="text-base font-extrabold text-slate-900">৳8.90</span>
+<span class="text-xs text-slate-400 font-medium">/ kWh</span>
+</div>
+<button class="btn-buy text-white font-bold text-xs px-5 py-2 rounded-xl cursor-pointer" data-path="marketplace">
+  Buy
+</button>
+</div>
+</div>
+<!-- Offer Card 2 -->
+<div class="offer-tile border border-slate-100 rounded-2xl p-4 flex flex-col justify-between bg-white shadow-sm">
+<div class="flex items-start gap-3">
+<div class="relative shrink-0">
+<img alt="Solar Panels Farm" class="w-16 h-16 rounded-xl object-cover shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBWKx-w9o783bAYAgtU-RNIJIKiWhtj19Al25AJSpZPSRoPK-vfyGEWFuSp-GPHtZ508Sxw72VyQbCQkhz7Y9CfYQ3lQCJLjUuRfM8wZO2ReE5d895MbTMC1Rzod0OUfK3jKLg2kPlaVTH2PTjba0ux_Rvx4gNljNDAReklQZ2nZ0bVMc_UcH_cDKzy-c9UlKJBGjRJseXPduVUCTB824qo1oUMOA_6IG6BEk6Ig"/>
+</div>
+<div class="min-w-0">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 mb-1">
+  BEST RATE
+</span>
+<h4 class="text-xs font-bold text-slate-900 truncate">Meghna Bio-Energy &amp; Solar</h4>
+<p class="text-[11px] text-slate-400 mt-1 truncate">📍 Mirpur DOHS • Substation 12</p>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
+<div>
+<span class="text-base font-extrabold text-slate-900">৳8.40</span>
+<span class="text-xs text-slate-400 font-medium">/ kWh</span>
+</div>
+<button class="btn-buy text-white font-bold text-xs px-5 py-2 rounded-xl cursor-pointer" data-path="marketplace">
+  Buy
+</button>
+</div>
+</div>
+<!-- Offer Card 3 -->
+<div class="offer-tile border border-slate-100 rounded-2xl p-4 flex flex-col justify-between bg-white shadow-sm">
+<div class="flex items-start gap-3">
+<div class="relative shrink-0">
+<img alt="Modern Residential Home" class="w-16 h-16 rounded-xl object-cover shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCToxZfa6nuSjyOqEMS7wDnG1hH_WxBfwuRmj1j41FxW7dOrhqD1P49PjTW2fuOGyJ6JLZv3C3HqsnI7mptPwTfwWjyHaJ7jLpniahxt2FJimUH_tSBerRJR6rWGswL8QnSOkF1Wa5-YvfOmZ1CuLV7uR4vBlsqui4YX47_9jtsIWa5GM9u1QBBSuxjETKsboqNRXUG9CK-nnr6PGlYULN7oV3XTIwgPc4F7G5QAA"/>
+</div>
+<div class="min-w-0">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 mb-1">
+<span class="text-amber-500">★</span> 4.89
+</span>
+<h4 class="text-xs font-bold text-slate-900 truncate">Residential Net Meter</h4>
+<p class="text-[11px] text-slate-400 mt-1 truncate">📍 Gulshan 2 • Node #DH-198</p>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
+<div>
+<span class="text-base font-extrabold text-slate-900">৳8.75</span>
+<span class="text-xs text-slate-400 font-medium">/ kWh</span>
+</div>
+<button class="btn-buy text-white font-bold text-xs px-5 py-2 rounded-xl cursor-pointer" data-path="marketplace">
+  Buy
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- END: NearbyElectricityOffers -->
+<!-- BEGIN: BottomSummaryBar -->
+<footer class="wallet-strip bg-gradient-to-r from-emerald-50 via-white to-white rounded-2xl p-4 border border-emerald-100/70 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4" data-purpose="bottom-wallet-strip">
+<!-- Left Part: Wallet Balance -->
+<div class="flex items-center gap-4 w-full md:w-auto">
+<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/25">
+<svg class="w-6 h-6 fill-none stroke-current stroke-2" viewBox="0 0 24 24">
+<path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<span class="text-[11px] text-slate-500 font-semibold uppercase tracking-wider block">Wallet Balance</span>
+<span class="text-2xl font-extrabold text-slate-900" th:text="${walletBalance}">৳4,250.00</span>
+</div>
+<button class="btn-buy ml-2 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer" data-path="topup">
+  Top Up
+</button>
+</div>
+<!-- Vertical Divider on desktop -->
+<div class="hidden md:block w-px h-10 bg-slate-200"></div>
+<!-- Right Part: Recent Activity -->
+<div class="flex items-center justify-between md:justify-end gap-5 w-full md:w-auto cursor-pointer group" data-path="trades">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+<svg class="w-5 h-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24">
+<path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<span class="text-[11px] text-slate-400 font-medium block">Recent Activity</span>
+<div class="flex items-center gap-2">
+<span class="text-xs font-bold text-slate-800">Solar Feed-in Credit</span>
+<span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">+৳71.20</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-xs text-slate-400 font-medium">2h ago</span>
+<div class="w-7 h-7 rounded-full bg-slate-100 group-hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+<svg class="w-3.5 h-3.5 stroke-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+</div>
+</footer>
+<!-- END: BottomSummaryBar -->
+</main>
+<!-- END: MainContentArea -->
+</div>
+<!-- END: AppLayoutContainer -->
+<!-- Connected Navigation Router -->
+<script src="/js/app.js"></script>
+</body>
+</html>

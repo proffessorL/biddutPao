@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><script>
+    if (window.parent === window) {
+      window.location.href = '/?screen=' + window.location.pathname;
+    }
+  </script><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><link rel="stylesheet" href="/css/tailwind.css"/><link rel="stylesheet" href="/css/app.css"/></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen"><div><header class="fixed top-0 left-0 right-0 h-20 bg-surface/90 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-space-xs px-3 py-1.5 bg-surface-container-lowest rounded-lg shadow-sm"><span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span><span class="font-label-sm text-label-sm text-on-surface font-semibold">Solar system:</span><span class="font-body-sm text-body-sm text-on-surface-variant">Online and ready</span></div><div class="flex items-center gap-1.5 px-3 py-1 bg-surface-container-low rounded-full text-secondary"><span class="material-symbols-outlined text-[16px]">offline_bolt</span><span class="font-label-sm text-label-sm font-semibold">Connected to your local grid</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-lowest px-3 py-1.5 rounded-lg shadow-sm"><span class="font-label-sm text-label-sm text-on-surface-variant">Available balance:</span><span class="font-title-md text-title-md text-primary font-bold"><span th:text="${walletBalance}">৳4,250.00</span></span></div><button aria-label="Notifications" class="relative p-2 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-surface-container-lowest"></span></button><a class="flex items-center gap-space-sm pl-space-xs group rounded-lg p-1 hover:bg-surface-container-low transition-colors" data-path="user-profile-and-connected-converter-settings" href="08_user_profile.html"><div class="text-right hidden sm:block"><p class="font-body-md text-body-md font-semibold text-on-surface leading-tight group-hover:text-primary"><span th:text="${prosumerName}">Rahim Ahmed</span></p><p class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Home with solar panels</p></div><img alt="Profile" class="w-9 h-9 rounded-full object-cover ring-2 ring-surface-container-highest group-hover:ring-secondary transition-all" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUyuid-lrJZ4kFT4AScz1_OslgynSi9PKLVTgjlP9Pah92tpoSkP2MoJ2zMtnXc8ywNKMENvXM7J9uwr4FGOYK--n0aAZxWAdy7Hhjjbgb7MaPdyehTJY5UwyWyfvUzTF3E6QNbd87fDNLCQGu6xNkCC4erouK1Q-Rqy_xlJZRZCDWzxCRUuD2dxiX4VtxXPG311-ULpREDOH5yl_H35kcko0vP4NGOdIT0n4CGDfB"/></a></div></header><main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]"><div class="flex flex-col w-full">
+<div class="p-space-md sm:p-space-lg max-w-6xl mx-auto w-full space-y-space-lg">
+  <style>
+    @media print {
+      body > div > header, #receiptHistory, #receiptSummary, #receiptLoading, #receiptEmpty, #receiptError, #backToWallet, #receiptToast { display: none !important; }
+      #receiptCard { display: block !important; }
+      #receiptCard article { border: none !important; box-shadow: none !important; }
+      body { background: #fff !important; }
+    }
+    @keyframes receiptPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(0,107,95,.28); } 50% { box-shadow: 0 0 0 7px rgba(0,107,95,0); } }
+    .receipt-glow { animation: receiptPulse 2.4s ease-in-out infinite; }
+    @keyframes receiptPop { from { transform: scale(.97); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .receipt-celebrate { animation: receiptPop .35s ease-out; }
+    .receipt-row { transition: background-color .15s ease, box-shadow .15s ease; }
+    .receipt-row.is-active { background-color: rgba(113,248,228,.18); box-shadow: inset 3px 0 0 #006b5f; }
+  </style>
+
+  <!-- Back bar & page title -->
+  <div class="flex flex-col gap-space-sm sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-center gap-space-sm shrink-0">
+      <button id="backToWallet" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors font-body-md text-body-md" type="button">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span><span>Back to wallet</span>
+      </button>
+    </div>
+    <div class="flex flex-col items-start sm:items-end gap-1">
+      <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Settlement receipts</h1>
+      <p class="font-body-md text-body-md text-on-surface-variant">Proof of every completed peer-to-peer energy trade.</p>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div id="receiptSummary" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-space-sm">
+    <div class="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-space-md">
+      <div class="flex items-center gap-2 text-on-surface-variant mb-2"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span class="font-label-sm text-label-sm uppercase tracking-wider">Receipts</span></div>
+      <p id="sumCount" class="font-metric-num text-metric-num text-primary font-bold leading-none">0</p>
+      <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">trades</p>
+    </div>
+    <div class="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-space-md">
+      <div class="flex items-center gap-2 text-on-surface-variant mb-2"><span class="material-symbols-outlined text-[18px]">bolt</span><span class="font-label-sm text-label-sm uppercase tracking-wider">Energy</span></div>
+      <p id="sumKwh" class="font-metric-num text-metric-num text-primary font-bold leading-none">0</p>
+      <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">kWh delivered</p>
+    </div>
+    <div class="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-space-md">
+      <div class="flex items-center gap-2 text-on-surface-variant mb-2"><span class="material-symbols-outlined text-[18px]">payments</span><span class="font-label-sm text-label-sm uppercase tracking-wider">Gross</span></div>
+      <p id="sumGross" class="font-metric-num text-metric-num text-primary font-bold leading-none">৳0.00</p>
+      <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">before levy</p>
+    </div>
+    <div class="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-space-md">
+      <div class="flex items-center gap-2 text-on-surface-variant mb-2"><span class="material-symbols-outlined text-[18px]">savings</span><span class="font-label-sm text-label-sm uppercase tracking-wider">Net</span></div>
+      <p id="sumNet" class="font-metric-num text-metric-num text-primary font-bold leading-none">৳0.00</p>
+      <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">after 3% levy</p>
+    </div>
+  </div>
+
+  <!-- Receipt history -->
+  <section id="receiptHistory" class="hidden rounded-2xl border border-outline-variant/40 bg-surface-container-lowest overflow-hidden shadow-sm">
+    <div class="flex items-center justify-between gap-space-sm p-space-md sm:px-space-lg border-b border-outline-variant/30">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-secondary text-[22px]">history</span>
+        <div>
+          <h2 class="font-headline-md text-headline-md text-primary font-semibold leading-tight">Your settlement receipts</h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">Tap a receipt to view its full settlement proof.</p>
+        </div>
+      </div>
+      <span id="receiptHistoryCount" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold whitespace-nowrap">0 receipts</span>
+    </div>
+    <div id="receiptHistoryList" class="divide-y divide-outline-variant/30"></div>
+  </section>
+
+  <!-- Loading skeleton -->
+  <div id="receiptLoading" class="hidden space-y-space-sm">
+    <div class="h-24 rounded-2xl bg-surface-container-low animate-pulse"></div>
+    <div class="h-72 rounded-2xl bg-surface-container-low animate-pulse"></div>
+  </div>
+
+  <!-- Empty state -->
+  <div id="receiptEmpty" class="hidden flex flex-col items-center justify-center py-space-xl text-center">
+    <div class="w-16 h-16 rounded-2xl bg-surface-container-low flex items-center justify-center text-on-surface-variant mb-space-lg"><span class="material-symbols-outlined text-[40px]">receipt_long</span></div>
+    <h2 class="font-headline-md text-headline-md text-primary font-bold mb-1">No receipts yet</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant max-w-sm sm:max-w-md leading-relaxed">Once you buy or sell energy, its receipt appears here. Visit <span class="font-semibold">Marketplace</span> to buy clean energy.</p>
+    <div class="mt-space-lg">
+      <button id="goToTradesEmpty" class="px-4 py-2.5 bg-secondary text-on-secondary rounded-lg font-title-md text-title-md shadow-sm hover:opacity-95 transition-all inline-flex items-center gap-2" type="button">
+        <span class="material-symbols-outlined text-[18px]">monitoring</span><span>Browse recent trades</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div id="receiptError" class="hidden flex flex-col items-center justify-center py-space-xl text-center">
+    <div class="w-16 h-16 rounded-2xl bg-error/10 flex items-center justify-center text-error mb-space-lg"><span class="material-symbols-outlined text-[40px]">error_outline</span></div>
+    <h2 id="receiptErrorTitle" class="font-headline-md text-headline-md text-primary font-bold mb-1">Receipt not found</h2>
+    <p id="receiptErrorMsg" class="font-body-md text-body-md text-on-surface-variant max-w-sm sm:max-w-md leading-relaxed"></p>
+    <div class="mt-space-lg flex flex-col sm:flex-row items-center justify-center gap-3">
+      <button id="retryReceipt" class="px-4 py-2.5 bg-surface-container-low text-primary rounded-lg font-title-md text-title-md hover:bg-surface-container-high transition-colors inline-flex items-center gap-2" type="button">
+        <span class="material-symbols-outlined text-[18px]">refresh</span><span>Try another trade</span>
+      </button>
+      <button id="goToTradesError" class="px-4 py-2.5 bg-surface-container-lowest text-on-surface-variant rounded-lg font-title-md text-title-md hover:bg-surface-container transition-colors inline-flex items-center gap-2" type="button">
+        <span class="material-symbols-outlined text-[18px]">monitoring</span><span>Browse trades</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Receipt card -->
+  <div id="receiptCard" class="hidden">
+    <article class="bg-surface-container-lowest rounded-2xl shadow-sm border border-outline-variant/40 overflow-hidden flex flex-col">
+      <header class="p-space-md sm:p-space-lg border-b border-outline-variant/30 bg-gradient-to-br from-surface-container-low to-surface-container-lowest">
+        <div class="flex flex-col gap-space-md sm:flex-row sm:items-start sm:justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[24px]">receipt_long</span></div>
+            <div>
+              <p class="font-title-md text-title-md text-primary font-bold">Biddut Pao</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">Settlement receipt</p>
+            </div>
+          </div>
+          <div class="flex flex-col items-start sm:items-end gap-1">
+            <span id="rRef" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-lowest text-on-surface font-mono font-bold text-[11px] border border-outline-variant/40">#REC-TRD-1001</span>
+            <p id="rDate" class="font-body-sm text-body-sm text-on-surface-variant">Oct 28, 2024 · 11:24 BST</p>
+          </div>
+        </div>
+        <div class="mt-space-md flex flex-col gap-space-sm sm:flex-row sm:items-center sm:justify-between">
+          <div id="rCelebration" class="hidden flex items-center gap-3 rounded-2xl border border-secondary/25 bg-secondary-container/50 px-4 py-3">
+            <div class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center shadow-sm receipt-glow shrink-0"><span class="material-symbols-outlined text-[22px]">check_circle</span></div>
+            <div class="flex flex-col min-w-0">
+              <span class="font-title-md text-title-md font-semibold text-on-secondary-container" id="rStatusLabel">Settled &amp; discharged</span>
+              <span class="font-body-sm text-body-sm text-on-secondary-container/80 truncate">Energy delivered · Payment released</span>
+            </div>
+          </div>
+          <div id="rStatusPlain" class="hidden flex items-center gap-3 rounded-2xl border border-outline-variant/40 bg-surface-container-low px-4 py-3">
+            <div class="w-10 h-10 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[22px]">hourglass_top</span></div>
+            <div class="flex flex-col min-w-0">
+              <span class="font-title-md text-title-md font-semibold text-on-surface" id="rStatusLabelPlain">Settlement pending</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant truncate">Waiting for delivery confirmation</span>
+            </div>
+          </div>
+          <div class="sm:text-right">
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Net settled amount</p>
+            <span id="rNet" class="font-metric-num text-metric-num text-primary font-bold">৳193.69</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="p-space-md sm:p-space-lg">
+        <p class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-space-sm">Energy flow</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 items-center gap-space-md p-space-md sm:p-space-lg rounded-xl border border-outline-variant/30 bg-surface-container-low">
+          <div class="space-y-0.5">
+            <p class="font-body-sm text-body-sm text-on-surface-variant font-medium">From seller</p>
+            <p id="rSeller" class="font-title-md text-title-md font-semibold text-primary">Green Stitch Apparel</p>
+            <p id="rSellerRole" class="font-mono text-[11px] text-on-surface-variant">Seller · Solar exporter</p>
+          </div>
+          <div class="flex items-center justify-center gap-3 md:flex-col py-2 md:py-0 border-y md:border-y-0 md:border-x border-outline-variant/30">
+            <span id="rKwh" class="font-title-md text-title-md text-primary font-bold">24.50</span>
+            <div class="flex flex-col items-center gap-0.5">
+              <span class="font-label-sm text-label-sm text-on-surface-variant">×</span>
+              <span id="rTariff" class="font-mono text-[11px] text-on-surface-variant">৳8.15</span>
+              <span class="font-label-sm text-label-sm text-on-surface-variant">/kWh</span>
+            </div>
+            <span class="font-label-sm text-label-sm text-on-surface-variant">=</span>
+            <span id="rGross" class="font-mono font-semibold text-secondary">৳199.68</span>
+          </div>
+          <div class="space-y-0.5 md:text-right">
+            <p class="font-body-sm text-body-sm text-on-surface-variant font-medium">To buyer</p>
+            <p id="rBuyer" class="font-title-md text-title-md font-semibold text-primary">Rahim Ahmed</p>
+            <p id="rBuyerRole" class="font-mono text-[11px] text-on-surface-variant">Buyer · Prosumer node</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-outline-variant/30 p-space-md sm:p-space-lg">
+        <p class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-space-sm">Settlement summary</p>
+        <table class="w-full font-body-sm text-body-sm border-collapse">
+          <tbody class="divide-y divide-outline-variant/20">
+            <tr>
+              <td class="py-3 text-on-surface">Energy value</td>
+              <td class="py-3 text-right font-semibold font-mono text-secondary" id="rGrossRight">+৳199.68</td>
+            </tr>
+            <tr>
+              <td class="py-3 text-on-surface-variant">BERC wheeling &amp; transit levy (3%)</td>
+              <td class="py-3 text-right font-mono text-error" id="rLevy">−৳5.99</td>
+            </tr>
+            <tr class="bg-surface-container-low">
+              <td class="py-3.5 px-space-sm text-primary font-bold rounded-l-lg">Net settled amount</td>
+              <td class="py-3.5 px-space-sm text-right font-bold text-primary font-mono rounded-r-lg" id="rNetRight">৳193.69 BDT</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="font-body-sm text-[11px] text-on-surface-variant mt-space-sm">No escrow or protocol fees applied to this settlement.</p>
+      </div>
+
+      <details class="p-space-md sm:p-space-lg border-t border-outline-variant/30" style="accent-color: #006b5f;">
+        <summary class="flex items-center gap-2 cursor-pointer font-label-sm text-label-sm font-semibold text-primary hover:underline list-none" role="button" aria-expanded="false">
+          <span class="material-symbols-outlined text-[16px]">expand_more</span>
+          <span>Receipt details &amp; verification</span>
+        </summary>
+        <div class="mt-space-sm space-y-space-sm p-space-md sm:p-space-lg rounded-xl border border-outline-variant/30 bg-surface-container-low">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+            <div class="space-y-0.5">
+              <p class="font-label-sm text-label-sm text-on-surface-variant text-[11px]">Transaction hash</p>
+              <div class="flex items-center gap-2">
+                <p class="font-mono text-[11px] text-primary truncate max-w-xs" id="rHash">0x8f2d49c1…3b1a89e0</p>
+                <button id="copyHashMini" class="p-1.5 rounded bg-surface-container-low text-primary hover:bg-surface-container-high transition-colors shrink-0" title="Copy transaction hash" type="button"><span class="material-symbols-outlined text-[15px]">content_copy</span></button>
+              </div>
+            </div>
+            <div class="space-y-0.5">
+              <p class="font-label-sm text-label-sm text-on-surface-variant text-[11px]">Energy source</p>
+              <p id="rSource" class="font-mono text-[11px] text-primary">Rooftop solar PV</p>
+            </div>
+            <div class="space-y-0.5">
+              <p class="font-label-sm text-label-sm text-on-surface-variant text-[11px]">Verified by</p>
+              <p id="rVerifier" class="font-mono text-[11px] text-primary">BAPEX &amp; BERC Grid</p>
+            </div>
+            <div class="space-y-0.5">
+              <p class="font-label-sm text-label-sm text-on-surface-variant text-[11px]">Escrow status</p>
+              <p id="rEscrow" class="font-mono text-[11px] text-primary">DISCHARGE_SUCCESS</p>
+            </div>
+            <div class="lg:col-span-4 space-y-0.5">
+              <p class="font-label-sm text-label-sm text-on-surface-variant text-[11px]">Settled at</p>
+              <p id="rSettledAt" class="font-mono text-[11px] text-primary">—</p>
+            </div>
+          </div>
+          <p class="font-body-sm text-[11px] text-on-surface-variant leading-relaxed">Issued under Bangladesh Bank NPSB P2P Escrow Guidelines and BERC Peer-to-Peer Wheeling Directives 2024. This receipt is cryptographically archived and immutable.</p>
+        </div>
+      </details>
+
+      <footer class="p-space-md sm:p-space-lg border-t border-outline-variant/30 bg-surface-container-low">
+        <div class="flex flex-col gap-space-sm sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm"><span class="w-2 h-2 rounded-full bg-secondary"></span><span>Cryptographically archived · Immutable record</span></div>
+          <div class="flex flex-wrap items-center gap-space-sm">
+            <button id="copyHashBtn" class="px-3 py-2 text-on-surface-variant hover:text-on-surface font-body-md text-body-md transition-colors inline-flex items-center gap-1.5" title="Copy transaction hash" type="button"><span class="material-symbols-outlined text-[18px]">content_copy</span><span class="hidden sm:inline">Copy hash</span></button>
+            <button id="downloadCsvBtn" class="px-3 py-2 bg-surface-container hover:bg-surface-container-high text-primary rounded-lg font-title-md text-title-md flex items-center gap-1.5 transition-all text-body-md" title="Download settlement CSV" type="button"><span class="material-symbols-outlined text-[18px]">file_download</span><span class="hidden sm:inline">Download CSV</span></button>
+            <button id="printBtn" class="px-3 py-2 bg-secondary text-on-secondary rounded-lg font-title-md text-title-md flex items-center gap-1.5 hover:opacity-95 shadow-sm transition-all text-body-md" title="Print or save as PDF" type="button"><span class="material-symbols-outlined text-[18px]">print</span><span class="hidden sm:inline">Print / Save PDF</span></button>
+          </div>
+        </div>
+      </footer>
+    </article>
+  </div>
+</div>
+</div></main></div>
+<!-- Receipt toast feedback -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 pointer-events-none transition-all duration-300 z-[60] bg-surface-container-lowest text-on-surface px-space-md py-3 rounded-xl shadow-xl flex items-center gap-2 max-w-md" id="receiptToast">
+<span class="material-symbols-outlined text-secondary text-[18px]">check_circle</span>
+<span class="font-body-sm text-body-sm" id="receiptToastMessage"></span>
+</div>
+<!-- Biddut Pao Connected Navigation Router -->
+<script src="/js/api.js"></script>
+<script src="/js/app.js"></script>
+<script>
+  (function initReceiptPage() {
+    'use strict';
+
+    var params = new URLSearchParams(window.location.search);
+    var tradeId = params.get('tradeId');
+
+    var states = {
+      loading: document.getElementById('receiptLoading'),
+      empty: document.getElementById('receiptEmpty'),
+      error: document.getElementById('receiptError'),
+      card: document.getElementById('receiptCard')
+    };
+
+    var show = function (name) {
+      Object.keys(states).forEach(function (k) {
+        if (states[k]) states[k].classList.add('hidden');
+      });
+      if (states[name]) states[name].classList.remove('hidden');
+    };
+
+    var backBtn = document.getElementById('backToWallet');
+    var goToTradesEmpty = document.getElementById('goToTradesEmpty');
+    var goToTradesError = document.getElementById('goToTradesError');
+    var retryBtn = document.getElementById('retryReceipt');
+
+    var navTo = function (url) {
+      if (window.parent && window.parent !== window && typeof window.parent.switchScreen === 'function') {
+        window.parent.switchScreen(url, null);
+      } else {
+        window.location.href = url;
+      }
+    };
+
+    if (backBtn) backBtn.addEventListener('click', function () { navTo('/screens/05_wallet_escrow.html'); });
+    [goToTradesEmpty, goToTradesError].forEach(function (btn) {
+      if (btn) btn.addEventListener('click', function () { navTo('/screens/04_live_trades.html'); });
+    });
+
+    var els = {
+      rRef: document.getElementById('rRef'),
+      rDate: document.getElementById('rDate'),
+      rCelebration: document.getElementById('rCelebration'),
+      rStatusPlain: document.getElementById('rStatusPlain'),
+      rStatusLabel: document.getElementById('rStatusLabel'),
+      rStatusLabelPlain: document.getElementById('rStatusLabelPlain'),
+      rNet: document.getElementById('rNet'),
+      rSeller: document.getElementById('rSeller'),
+      rSellerRole: document.getElementById('rSellerRole'),
+      rKwh: document.getElementById('rKwh'),
+      rTariff: document.getElementById('rTariff'),
+      rGross: document.getElementById('rGross'),
+      rBuyer: document.getElementById('rBuyer'),
+      rBuyerRole: document.getElementById('rBuyerRole'),
+      rGrossRight: document.getElementById('rGrossRight'),
+      rLevy: document.getElementById('rLevy'),
+      rNetRight: document.getElementById('rNetRight'),
+      rHash: document.getElementById('rHash'),
+      rSource: document.getElementById('rSource'),
+      rVerifier: document.getElementById('rVerifier'),
+      rEscrow: document.getElementById('rEscrow'),
+      rSettledAt: document.getElementById('rSettledAt'),
+      receiptErrorTitle: document.getElementById('receiptErrorTitle'),
+      receiptErrorMsg: document.getElementById('receiptErrorMsg')
+    };
+
+    var lastReceipt = null;
+    var lastLevy = 0;
+    var lastNet = 0;
+    var selectedReceiptId = tradeId;
+
+    var fmtDate = function (iso) {
+      if (!iso) return '—';
+      var d = new Date(iso);
+      return isNaN(d) ? '—' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    };
+
+    var fmtDateTime = function (iso) {
+      if (!iso) return '—';
+      var d = new Date(iso);
+      return isNaN(d) ? '—' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' +
+        d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) + ' BST';
+    };
+
+    var fmtKwh = function (n) {
+      var fixed = n.toFixed(3);
+      var trimmed = fixed.replace(/0+$/, '').replace(/\.$/, '');
+      return trimmed.indexOf('.') === -1 ? trimmed + '.0' : trimmed;
+    };
+
+    var statusConfig = function (status) {
+      switch (status) {
+        case 'COMPLETED': return { label: 'Settled & discharged', cls: 'bg-secondary-container text-on-secondary-container', celebrate: true };
+        case 'DELIVERING': return { label: 'Energy in delivery', cls: 'bg-surface-container-low text-on-surface', celebrate: false };
+        case 'ESCROW_LOCKED': return { label: 'Payment held in escrow', cls: 'bg-surface-container-low text-on-surface', celebrate: false };
+        case 'DISPUTED': return { label: 'Under dispute', cls: 'bg-error/10 text-error', celebrate: false };
+        default: return { label: String(status), cls: 'bg-surface-container-low text-on-surface', celebrate: false };
+      }
+    };
+
+    var render = function (d) {
+      lastReceipt = d;
+      var status = String(d.status || '');
+      var cfg = statusConfig(status);
+
+      var qty = Number(d.quantityKwh || 0);
+      var tariff = Number(d.unitTariff || 0);
+      var gross = Number(d.totalAmount || 0);
+      lastLevy = Math.round((gross * 0.03) * 100) / 100;
+      lastNet = gross - lastLevy;
+
+      els.rRef.textContent = '#REC-' + (d.tradeCode || tradeId);
+      els.rDate.textContent = fmtDate(d.createdAt) + ' · ' +
+        (d.createdAt ? new Date(d.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '—') + ' BST';
+      els.rStatusLabel.textContent = cfg.label;
+      els.rStatusLabelPlain.textContent = cfg.label;
+      els.rNet.textContent = BiddutPao.fmt(lastNet);
+      els.rSeller.textContent = d.sellerName || '—';
+      els.rSellerRole.textContent = 'Seller · ' + (d.source || 'Energy producer');
+      els.rKwh.textContent = fmtKwh(qty);
+      els.rTariff.textContent = BiddutPao.fmt(tariff);
+      els.rGross.textContent = BiddutPao.fmt(gross);
+      els.rBuyer.textContent = d.buyerName || '—';
+      els.rBuyerRole.textContent = 'Buyer · Prosumer node';
+      els.rGrossRight.textContent = '+' + BiddutPao.fmt(gross);
+      els.rLevy.textContent = '−' + BiddutPao.fmt(lastLevy);
+      els.rNetRight.textContent = BiddutPao.fmt(lastNet) + ' BDT';
+      els.rHash.textContent = d.transactionHash || '—';
+      els.rSource.textContent = d.source || '—';
+      els.rVerifier.textContent = 'BAPEX &amp; BERC Grid';
+      els.rEscrow.textContent = status;
+      els.rSettledAt.textContent = d.settledAt ? fmtDateTime(d.settledAt) : '—';
+
+      els.rCelebration.classList.toggle('hidden', !cfg.celebrate);
+      els.rCelebration.classList.toggle('receipt-celebrate', cfg.celebrate);
+      els.rStatusPlain.classList.toggle('hidden', cfg.celebrate);
+
+      show('card');
+    };
+
+    var esc = function (v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    };
+
+    var loadReceipt = function (id) {
+      selectedReceiptId = id;
+      markActiveRow(id);
+      show('loading');
+      BiddutPao.receipt(id).then(render, function (err) {
+        var status = err && err.status;
+        els.receiptErrorTitle.textContent = status === 404 ? 'Receipt not found' : 'Receipt could not be loaded';
+        els.receiptErrorMsg.textContent = status === 404
+          ? 'No settlement record exists for trade ' + id + '.'
+          : (err && err.message) || 'Please try again later.';
+        show('error');
+      });
+    };
+
+    var shortStatus = function (status) {
+      switch (status) {
+        case 'COMPLETED': return { label: 'Settled', cls: 'bg-secondary-container text-on-secondary-container' };
+        case 'DELIVERING': return { label: 'Delivering', cls: 'bg-surface-container-high text-on-surface' };
+        case 'ESCROW_LOCKED': return { label: 'In escrow', cls: 'bg-surface-container-high text-on-surface' };
+        case 'DISPUTED': return { label: 'Disputed', cls: 'bg-error-container text-on-error-container' };
+        default: return { label: String(status || ''), cls: 'bg-surface-container-high text-on-surface' };
+      }
+    };
+
+    var markActiveRow = function (id) {
+      var list = document.getElementById('receiptHistoryList');
+      if (!list) return;
+      list.querySelectorAll('[data-receipt-id]').forEach(function (b) {
+        var on = b.getAttribute('data-receipt-id') === String(id);
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-current', on ? 'true' : 'false');
+      });
+    };
+
+    var renderSummary = function (items) {
+      var wrap = document.getElementById('receiptSummary');
+      if (!wrap) return;
+      if (!items || !items.length) { wrap.classList.add('hidden'); return; }
+      var kwh = 0, gross = 0;
+      items.forEach(function (r) {
+        kwh += Number(r.quantityKwh || 0);
+        gross += Number(r.totalAmount || 0);
+      });
+      var levy = Math.round((gross * 0.03) * 100) / 100;
+      document.getElementById('sumCount').textContent = items.length;
+      document.getElementById('sumKwh').textContent = (Math.round(kwh * 100) / 100)
+        .toLocaleString('en-US', { maximumFractionDigits: 2 });
+      document.getElementById('sumGross').textContent = BiddutPao.fmt(gross);
+      document.getElementById('sumNet').textContent = BiddutPao.fmt(gross - levy);
+      wrap.classList.remove('hidden');
+    };
+
+    var renderHistory = function (items) {
+      var wrap = document.getElementById('receiptHistory');
+      var list = document.getElementById('receiptHistoryList');
+      var count = document.getElementById('receiptHistoryCount');
+      if (!wrap || !list) return;
+      renderSummary(items);
+      if (!items || !items.length) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      count.textContent = items.length + (items.length === 1 ? ' receipt' : ' receipts');
+      list.innerHTML = items.map(function (r) {
+        var st = shortStatus(String(r.status || ''));
+        var total = Number(r.totalAmount || 0);
+        var source = String(r.source || 'Energy').replace(/_/g, ' ');
+        return '<button type="button" class="receipt-row w-full text-left px-space-md sm:px-space-lg py-space-md flex flex-col sm:flex-row sm:items-center gap-space-sm sm:gap-space-md hover:bg-surface-container-low/70" data-receipt-id="' + esc(r.tradeCode) + '">' +
+          '<div class="flex items-center gap-3 sm:w-56 shrink-0">' +
+            '<div class="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">bolt</span></div>' +
+            '<div class="min-w-0"><p class="font-title-md text-title-md text-primary font-semibold truncate">#REC-' + esc(r.tradeCode) + '</p><p class="font-body-sm text-body-sm text-on-surface-variant">' + esc(fmtDate(r.createdAt)) + '</p></div>' +
+          '</div>' +
+          '<div class="flex-1 min-w-0">' +
+            '<p class="font-body-md text-body-md text-on-surface truncate">' + esc(r.sellerName) + ' <span class="text-on-surface-variant">→</span> ' + esc(r.buyerName) + '</p>' +
+            '<p class="font-body-sm text-body-sm text-on-surface-variant">' + esc(fmtKwh(Number(r.quantityKwh || 0))) + ' kWh · ' + esc(source) + '</p>' +
+          '</div>' +
+          '<div class="flex items-center justify-between sm:justify-end gap-space-md sm:w-56 shrink-0">' +
+            '<div class="text-left sm:text-right">' +
+              '<p class="font-mono font-semibold text-primary">' + BiddutPao.fmt(total) + '</p>' +
+              '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold ' + st.cls + '">' + esc(st.label) + '</span>' +
+            '</div>' +
+            '<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>' +
+          '</div>' +
+        '</button>';
+      }).join('');
+      wrap.classList.remove('hidden');
+      list.querySelectorAll('[data-receipt-id]').forEach(function (btn) {
+        btn.addEventListener('click', function () { loadReceipt(btn.getAttribute('data-receipt-id')); });
+      });
+      markActiveRow(selectedReceiptId);
+    };
+
+    var loadHistory = function () {
+      if (!BiddutPao.receipts) return Promise.resolve([]);
+      return BiddutPao.receipts().then(function (items) {
+        renderHistory(items);
+        return items || [];
+      }, function () {
+        return [];
+      });
+    };
+
+    var toast = document.getElementById('receiptToast');
+    var toastMsg = document.getElementById('receiptToastMessage');
+    var showToast = function (message) {
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = message;
+      toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+      setTimeout(function () {
+        toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+      }, 3600);
+    };
+
+    var doCopy = function (text) {
+      if (!text || text === '—' || !navigator.clipboard || !navigator.clipboard.writeText) {
+        showToast('Could not copy hash');
+        return;
+      }
+      navigator.clipboard.writeText(text).then(function () {
+        showToast('Transaction hash copied');
+      }, function () {
+        showToast('Could not copy hash');
+      });
+    };
+
+    if (tradeId) {
+      loadHistory();
+      loadReceipt(tradeId);
+    } else {
+      loadHistory().then(function (items) {
+        if (items && items.length) {
+          loadReceipt(items[0].tradeCode);
+        } else {
+          show('empty');
+        }
+      });
+    }
+
+    [document.getElementById('copyHashMini'), document.getElementById('copyHashBtn')].forEach(function (btn) {
+      if (btn) btn.addEventListener('click', function () { doCopy(lastReceipt && lastReceipt.transactionHash); });
+    });
+
+    document.getElementById('downloadCsvBtn').addEventListener('click', function () {
+      if (!lastReceipt) return;
+      var gross = Number(lastReceipt.totalAmount || 0);
+      var levy = Math.round((gross * 0.03) * 100) / 100;
+      var net = gross - levy;
+      var rows = [
+        ['Receipt ID', '#REC-' + (lastReceipt.tradeCode || selectedReceiptId)],
+        ['Trade code', lastReceipt.tradeCode || ''],
+        ['Date', fmtDate(lastReceipt.createdAt)],
+        ['Seller', lastReceipt.sellerName || ''],
+        ['Buyer', lastReceipt.buyerName || ''],
+        ['Energy (kWh)', lastReceipt.quantityKwh || ''],
+        ['Unit tariff (BDT)', lastReceipt.unitTariff || ''],
+        ['Gross amount (BDT)', gross],
+        ['Wheeling levy 3% (BDT)', -levy],
+        ['Net amount credited (BDT)', net],
+        ['Status', statusConfig(String(lastReceipt.status || '')).label],
+        ['Transaction hash', lastReceipt.transactionHash || ''],
+        ['Settled at', lastReceipt.settledAt ? fmtDateTime(lastReceipt.settledAt) : '']
+      ];
+      var csv = rows.map(function (r) {
+        return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+      }).join('\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = ('REC-' + (lastReceipt.tradeCode || selectedReceiptId) + '-settlement.csv').replace(/#/g, '');
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+
+    document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+
+    retryBtn.addEventListener('click', function () {
+      if (!selectedReceiptId) return;
+      show('loading');
+      BiddutPao.receipt(selectedReceiptId).then(render, function (err) {
+        els.receiptErrorMsg.textContent = (err && err.message) || 'Please try again later.';
+        show('error');
+      });
+    });
+  })();
+</script>
+</body>
+</html>
