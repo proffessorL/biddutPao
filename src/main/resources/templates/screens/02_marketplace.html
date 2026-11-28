@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/>  <script>
+    if (window.parent === window) {
+      window.location.href = '/?screen=' + window.location.pathname;
+    }
+  </script><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><link rel="stylesheet" href="/css/tailwind.css"/><link rel="stylesheet" href="/css/app.css"/><style>
+/* ============ Biddut Pao — Marketplace polish ============ */
+body{background:
+  radial-gradient(1200px 620px at 8% -12%, rgba(113,248,228,.28), transparent 58%),
+  radial-gradient(1000px 520px at 100% -4%, rgba(0,107,95,.10), transparent 55%),
+  #f4faff;}
+
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes aurora{0%{transform:translate3d(-4%,-3%,0) scale(1)}50%{transform:translate3d(4%,4%,0) scale(1.08)}100%{transform:translate3d(-2%,3%,0) scale(1.04)}}
+@keyframes sheen{0%{transform:translateX(-130%)}55%,100%{transform:translateX(230%)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(0,107,95,.32),0 14px 34px -16px rgba(0,107,95,.55)}50%{box-shadow:0 0 0 6px rgba(113,248,228,.18),0 20px 46px -16px rgba(0,107,95,.7)}}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+@keyframes areaFade{from{opacity:0}to{opacity:1}}
+@keyframes pulseDot{0%,100%{r:3;opacity:1}50%{r:4.4;opacity:.65}}
+@keyframes pop{0%{transform:scale(.88);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+
+/* Hero / live trading banner */
+.hero-banner{position:relative;isolation:isolate;overflow:hidden;
+  background:
+    radial-gradient(120% 150% at 0% 0%, rgba(113,248,228,.17), transparent 46%),
+    linear-gradient(135deg,#052a35 0%,#0a3b47 46%,#123b4a 100%);
+  animation:rise .5s cubic-bezier(.2,.7,.2,1) both;}
+.hero-banner::before{content:"";position:absolute;inset:-45% -25%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(closest-side, rgba(113,248,228,.32), transparent 70%) 22% 30%/45% 65% no-repeat,
+    radial-gradient(closest-side, rgba(78,222,163,.22), transparent 70%) 82% 72%/50% 70% no-repeat;
+  filter:blur(10px);animation:aurora 13s ease-in-out infinite alternate;}
+.hero-banner::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.10) 46%,transparent 62%);
+  background-size:220% 100%;animation:sheen 7s ease-in-out infinite;}
+.hero-icon{background:linear-gradient(140deg,rgba(113,248,228,.28),rgba(78,222,163,.08));
+  box-shadow:inset 0 0 0 1px rgba(113,248,228,.35),0 8px 24px -10px rgba(113,248,228,.5);
+  animation:floatY 5s ease-in-out infinite;}
+.hero-glass{background:rgba(255,255,255,.07);border:1px solid rgba(113,248,228,.18);
+  backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);}
+
+/* Sparkline */
+.spark-line{stroke-dasharray:420;stroke-dashoffset:420;animation:drawLine 2.2s cubic-bezier(.3,.8,.3,1) .25s forwards;
+  filter:drop-shadow(0 2px 7px rgba(113,248,228,.65));}
+.spark-area{opacity:0;animation:areaFade 1.3s ease-out 1.05s forwards;}
+.spark-dot{animation:pulseDot 2.4s ease-in-out 2.4s infinite;}
+.spark-grid{stroke:rgba(255,255,255,.12);stroke-width:.6;stroke-dasharray:1.5 3;}
+
+/* Offer cards */
+.offer-card{position:relative;overflow:hidden;
+  background-image:linear-gradient(180deg,#ffffff,#fbfdff);
+  transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s ease;}
+.offer-card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;z-index:2;
+  background:linear-gradient(90deg,#006b5f,#71f8e4 55%,#4edea3);
+  transform:scaleX(0);transform-origin:left;opacity:.6;transition:transform .4s ease,opacity .3s,height .3s;}
+.offer-card:hover{transform:translateY(-5px);box-shadow:0 20px 44px -20px rgba(0,37,49,.38);}
+.offer-card:hover::before{transform:scaleX(1);opacity:1;}
+.offer-card.ring-2.ring-secondary{animation:glowPulse 2.8s ease-in-out infinite;
+  background-image:linear-gradient(180deg,#ffffff,#f2fdfa);}
+.offer-card.ring-2.ring-secondary::before{transform:scaleX(1);opacity:1;height:4px;}
+.offer-card.ring-2.ring-secondary::after{content:"● Selected";position:absolute;top:12px;right:12px;z-index:3;
+  font:600 11px/1 "Inter",sans-serif;letter-spacing:.02em;color:#00201c;background:#71f8e4;
+  padding:6px 11px;border-radius:9999px;box-shadow:0 4px 14px -4px rgba(0,107,95,.55);
+  animation:pop .32s ease both;}
+.offer-icon{background:linear-gradient(140deg,#eaf5fc,#d9f7f0);
+  box-shadow:inset 0 0 0 1px rgba(0,107,95,.08);transition:transform .3s ease;}
+.offer-card:hover .offer-icon{transform:scale(1.06) rotate(-3deg);}
+
+/* Offer feed staggered entrance */
+#offerCardsContainer>.offer-card{animation:rise .55s cubic-bezier(.2,.7,.2,1) backwards;}
+#offerCardsContainer>.offer-card:nth-child(2){animation-delay:.06s}
+#offerCardsContainer>.offer-card:nth-child(3){animation-delay:.12s}
+#offerCardsContainer>.offer-card:nth-child(4){animation-delay:.18s}
+#offerCardsContainer>.offer-card:nth-child(5){animation-delay:.24s}
+#offerCardsContainer>.offer-card:nth-child(6){animation-delay:.3s}
+
+/* Order drawer + CTA */
+.order-drawer{position:relative;overflow:hidden;
+  background-image:linear-gradient(180deg,#ffffff,#f7fdff);}
+.order-drawer::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;
+  background:linear-gradient(90deg,#006b5f,#71f8e4 60%,#4edea3);}
+#confirmPurchaseBtn{position:relative;overflow:hidden;
+  background-image:linear-gradient(120deg,#00584c,#00a58f 55%,#00c9ab);
+  box-shadow:0 14px 32px -14px rgba(0,107,95,.75);}
+#confirmPurchaseBtn::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 32%,rgba(255,255,255,.38) 46%,transparent 60%);
+  transform:translateX(-130%);animation:sheen 3.6s ease-in-out infinite;}
+#confirmPurchaseBtn>*{position:relative;z-index:1;}
+#confirmPurchaseBtn:hover{transform:translateY(-1px);box-shadow:0 18px 40px -14px rgba(0,107,95,.85);}
+
+/* Search, chips, focus */
+#searchInput:focus{box-shadow:0 0 0 4px rgba(113,248,228,.22);}
+.filter-chip{transition:transform .2s ease,background-color .2s ease,color .2s ease;}
+.filter-chip:active{transform:scale(.96);}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+</style></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen">
+<div><header class="fixed top-0 left-0 right-0 h-20 bg-surface/90 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-space-xs px-3 py-1.5 bg-surface-container-lowest rounded-lg shadow-sm"><span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span><span class="font-label-sm text-label-sm text-on-surface font-semibold">Solar system:</span><span class="font-body-sm text-body-sm text-on-surface-variant">Online and ready</span></div><div class="flex items-center gap-1.5 px-3 py-1 bg-surface-container-low rounded-full text-secondary"><span class="material-symbols-outlined text-[16px]">offline_bolt</span><span class="font-label-sm text-label-sm font-semibold">Connected to your local grid</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-lowest px-3 py-1.5 rounded-lg shadow-sm"><span class="font-label-sm text-label-sm text-on-surface-variant">Available balance:</span><span class="font-title-md text-title-md text-primary font-bold"><span th:text="${walletBalance}">৳4,250.00</span></span></div><button aria-label="Notifications" class="relative p-2 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-surface-container-lowest"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="text-right hidden sm:block"><p class="font-body-md text-body-md font-semibold text-on-surface leading-tight"><span th:text="${prosumerName}">Rahim Ahmed</span></p><p class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Home with solar panels</p></div><img alt="Profile" class="w-9 h-9 rounded-full object-cover ring-2 ring-surface-container-highest" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUyuid-lrJZ4kFT4AScz1_OslgynSi9PKLVTgjlP9Pah92tpoSkP2MoJ2zMtnXc8ywNKMENvXM7J9uwr4FGOYK--n0aAZxWAdy7Hhjjbgb7MaPdyehTJY5UwyWyfvUzTF3E6QNbd87fDNLCQGu6xNkCC4erouK1Q-Rqy_xlJZRZCDWzxCRUuD2dxiX4VtxXPG311-ULpREDOH5yl_H35kcko0vP4NGOdIT0n4CGDfB"/></div></div></header><main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]"><div class="flex flex-col w-full">
+<div class="px-space-md sm:px-space-lg lg:px-space-xl py-space-md flex flex-col gap-space-lg max-w-[1600px] mx-auto w-full ">
+<!-- Top Action & Search Bar Header -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md sm:p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div>
+<div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm uppercase tracking-wider mb-1">
+<span class="inline-block w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+            Buy electricity • Nearby sellers
+          </div>
+<h1 class="font-headline-md text-headline-md text-primary tracking-tight">Electricity for sale nearby</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Choose how much electricity you need. Your money is held safely until it is delivered.</p>
+</div>
+<!-- Live Substation Badge Card -->
+<div class="flex items-center gap-space-sm bg-surface-container-low px-space-md py-2.5 rounded-lg self-start lg:self-auto">
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-[18px]">hub</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Your area</span>
+<span class="font-body-sm text-body-sm font-semibold text-primary">Dhaka North</span>
+</div>
+<span class="ml-2 px-2 py-0.5 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm rounded-full font-medium">Connected</span>
+</div>
+</div>
+<!-- Search Input and Quick Actions -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-sm items-center pt-space-xs">
+<div class="md:col-span-8 lg:col-span-9 relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full bg-surface-container-low pl-10 pr-4 py-2.5 rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary transition-all" id="searchInput" placeholder="Search by seller, area, or price..." type="text"/>
+</div>
+<div class="md:col-span-4 lg:col-span-3 flex items-center gap-2">
+<label class="sr-only" for="sortDropdown">Sort by</label>
+<div class="relative w-full">
+<select class="w-full appearance-none bg-surface-container-low pl-3 pr-8 py-2.5 rounded-lg font-label-md text-label-md text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary font-medium cursor-pointer" id="sortDropdown">
+<option value="price-asc">Lowest price</option>
+<option value="kwh-desc">Most available</option>
+<option value="delivery-fast">Fastest delivery</option>
+<option value="rating-desc">Best rated</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant text-[18px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Generator Technology Filter Chips -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1 pt-1 no-scrollbar" id="filterPillsContainer">
+<button class="filter-chip px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-primary text-on-primary font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap" data-filter="all">
+<span class="material-symbols-outlined text-[16px]">grid_view</span>
+          All sellers (18)
+        </button>
+<button class="filter-chip px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container hover:bg-surface-container-high text-on-surface font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap" data-filter="solar">
+<span class="material-symbols-outlined text-[16px] text-secondary">solar_power</span>
+          Rooftop solar
+        </button>
+<button class="filter-chip px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container hover:bg-surface-container-high text-on-surface font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap" data-filter="battery">
+<span class="material-symbols-outlined text-[16px] text-on-tertiary-container">battery_charging_full</span>
+          Battery storage
+        </button>
+<button class="filter-chip px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container hover:bg-surface-container-high text-on-surface font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap" data-filter="biomass">
+<span class="material-symbols-outlined text-[16px] text-amber-600">compost</span>
+          Biomass
+        </button>
+<button class="filter-chip px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container hover:bg-surface-container-high text-on-surface font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap" data-filter="hydro">
+<span class="material-symbols-outlined text-[16px] text-cyan-600">water_drop</span>
+          Hydro
+        </button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5 pt-1"><span class="material-symbols-outlined text-[16px] text-secondary">info</span>1 unit (1 kWh) is about 10 hours of a ceiling fan.</p>
+</section>
+<!-- Main Workspace Layout: Marketplace Feed + Persistent Purchase Drawer -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- Marketplace Grid Feed (Left 8 Cols) -->
+<div class="xl:col-span-8 flex flex-col gap-space-md">
+<!-- Live Trading Banner with Sparkline Metric -->
+<div class="hero-banner text-on-primary rounded-xl p-space-md flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md shadow-lg">
+<div class="flex items-center gap-space-md z-10">
+<div class="hero-icon w-12 h-12 rounded-xl flex items-center justify-center text-secondary-fixed">
+<span class="material-symbols-outlined text-[28px]">electric_bolt</span>
+</div>
+<div>
+<div class="flex flex-wrap items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed animate-ping"></span>
+<span class="font-title-md text-title-md text-on-primary">Grid price: ৳9.25 per unit</span>
+<span class="bg-secondary/90 text-on-secondary font-label-sm text-label-sm px-2.5 py-0.5 rounded-full font-semibold shadow-sm">5.8% below nearby average</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-primary-container mt-1">Buying here is cheaper than the standard grid peak rate (৳11.85)</p>
+</div>
+</div>
+<!-- Animated sparkline representation -->
+<div class="hero-glass flex items-center gap-3 z-10 px-3 py-2 rounded-xl">
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-on-primary-container block">Traded in 6 hours</span>
+<span class="font-label-md text-label-md text-on-primary font-bold">1,842 kWh</span>
+<span class="font-label-sm text-label-sm text-secondary-fixed flex items-center justify-end gap-0.5">
+<span class="material-symbols-outlined text-[13px]">trending_up</span>+12.4%
+</span>
+</div>
+<svg class="w-28 h-12 overflow-visible" fill="none" viewbox="0 0 120 44" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sparkLine" x1="0" x2="1" y1="0" y2="0">
+<stop offset="0%" stop-color="#4edea3"></stop>
+<stop offset="55%" stop-color="#71f8e4"></stop>
+<stop offset="100%" stop-color="#c8fff5"></stop>
+</linearGradient>
+<linearGradient id="sparkArea" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#71f8e4" stop-opacity="0.45"></stop>
+<stop offset="100%" stop-color="#71f8e4" stop-opacity="0"></stop>
+</linearGradient>
+</defs>
+<line class="spark-grid" x1="0" x2="118" y1="12" y2="12"></line>
+<line class="spark-grid" x1="0" x2="118" y1="26" y2="26"></line>
+<line class="spark-grid" x1="0" x2="118" y1="40" y2="40"></line>
+<path class="spark-area" d="M2 34 C10 30 14 22 20 24 C27 26 32 30 38 28 C45 26 48 14 56 16 C63 18 66 22 74 20 C81 18 84 8 92 10 C99 12 104 16 112 8 L118 5 L118 44 L2 44 Z" fill="url(#sparkArea)"></path>
+<path class="spark-line" d="M2 34 C10 30 14 22 20 24 C27 26 32 30 38 28 C45 26 48 14 56 16 C63 18 66 22 74 20 C81 18 84 8 92 10 C99 12 104 16 112 8 L118 5" stroke="url(#sparkLine)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"></path>
+<circle class="spark-dot" cx="118" cy="5" fill="#c8fff5" r="3"></circle>
+</svg>
+</div>
+</div>
+<!-- Electricity Offer Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md" id="offerCardsContainer">
+<!-- Offer Card 1 (Selected by Default) -->
+<article class="offer-card group bg-surface-container-lowest rounded-xl p-space-md cursor-pointer transition-all duration-150 relative ring-2 ring-secondary shadow-md flex flex-col justify-between" data-capacity="120" data-category="solar" data-id="BP-104" data-location="Dhanmondi Sub-station Feeder 4" data-name="GreenPower Rooftop Array #104" data-price="8.90" data-rating="4.96" data-reviews="142" data-seller="Dr. Tanvir Hasan" data-source="Solar Photovoltaic" data-type="prosumer" data-window="Immediate (Auto-sync)" onclick="selectOffer(this)">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="px-2.5 py-1 bg-surface-container-low text-secondary font-label-sm text-label-sm rounded-full font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">solar_power</span>
+                  Solar PV
+                </span>
+<span class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px] text-amber-500 fill-1">star</span>
+<span class="font-bold text-on-surface">4.96</span> (142 trades)
+                </span>
+</div>
+<div class="flex items-start gap-3 mt-1">
+<div class="offer-icon w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0 font-headline-md text-headline-md font-bold">
+<span class="material-symbols-outlined text-secondary text-[24px]">wb_sunny</span>
+</div>
+<div class="min-w-0 pr-16">
+<h2 class="font-title-md text-title-md text-primary font-bold truncate group-hover:text-secondary transition-colors">GreenPower Rooftop #104</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-secondary">verified</span>
+<span>Dhanmondi Sub-station Feeder 4</span>
+</p>
+</div>
+</div>
+<!-- Available & Tariff Metrics -->
+<div class="grid grid-cols-2 gap-2 mt-4 p-space-sm bg-surface-container-low rounded-lg">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Available</span>
+<span class="font-metric-num text-metric-num text-primary font-bold">120 <span class="text-body-sm font-normal text-on-surface-variant">kWh</span></span>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Price</span>
+<span class="font-metric-num text-metric-num text-secondary font-bold">৳8.90 <span class="text-body-sm font-normal text-on-surface-variant">/ kWh</span></span>
+</div>
+</div>
+</div>
+<!-- Footer Details -->
+<div class="mt-4 pt-3 flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant bg-surface-container-lowest">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-secondary">bolt</span>
+<span>Ready now</span>
+</div>
+<span class="font-semibold text-primary hover:underline">Buy this →</span>
+</div>
+</article>
+<!-- Offer Card 2 -->
+<article class="offer-card group bg-surface-container-lowest rounded-xl p-space-md cursor-pointer transition-all duration-150 relative shadow-sm hover:shadow-md flex flex-col justify-between" data-capacity="250" data-category="battery" data-id="BP-218" data-location="Mirpur DOHS Sector 5 Sub-ring" data-name="Mirpur DOHS Battery storage B-2" data-price="8.40" data-rating="4.98" data-reviews="380" data-seller="Mirpur DOHS Resident Society" data-source="Battery storage Storage" data-type="storage" data-window="Ready now" onclick="selectOffer(this)">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="px-2.5 py-1 bg-surface-container-low text-on-tertiary-container font-label-sm text-label-sm rounded-full font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">battery_charging_full</span>
+                  LiFePO4 Storage
+                </span>
+<span class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px] text-amber-500">star</span>
+<span class="font-bold text-on-surface">4.98</span> (380 trades)
+                </span>
+</div>
+<div class="flex items-start gap-3 mt-1">
+<div class="offer-icon w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-secondary text-[24px]">energy_program_saving</span>
+</div>
+<div class="min-w-0 pr-6">
+<h2 class="font-title-md text-title-md text-primary font-bold truncate group-hover:text-secondary transition-colors">Mirpur DOHS Battery B-2</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-secondary">verified</span>
+<span>Mirpur DOHS Sector 5 Sub-ring</span>
+</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-4 p-space-sm bg-surface-container-low rounded-lg">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Available</span>
+<span class="font-metric-num text-metric-num text-primary font-bold">250 <span class="text-body-sm font-normal text-on-surface-variant">kWh</span></span>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Price</span>
+<span class="font-metric-num text-metric-num text-secondary font-bold">৳8.40 <span class="text-body-sm font-normal text-on-surface-variant">/ kWh</span></span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-secondary">schedule</span>
+<span>Ready now</span>
+</div>
+<span class="font-semibold text-primary hover:underline">Buy this →</span>
+</div>
+</article>
+<!-- Offer Card 3 -->
+<article class="offer-card group bg-surface-container-lowest rounded-xl p-space-md cursor-pointer transition-all duration-150 relative shadow-sm hover:shadow-md flex flex-col justify-between" data-capacity="85" data-category="biomass" data-id="BP-309" data-location="Uttara Sector 11 Micro-feeder" data-name="Uttara Sec 11 Bio-Methane Co-Gen" data-price="8.75" data-rating="4.88" data-reviews="91" data-seller="EcoEnergy Ltd Co-operative" data-source="Bio-generator / Methane" data-type="biomass" data-window="6:00 PM – 10:00 PM" onclick="selectOffer(this)">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="px-2.5 py-1 bg-surface-container-low text-amber-700 font-label-sm text-label-sm rounded-full font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">compost</span>
+                  Biomass Co-Gen
+                </span>
+<span class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px] text-amber-500">star</span>
+<span class="font-bold text-on-surface">4.88</span> (91 trades)
+                </span>
+</div>
+<div class="flex items-start gap-3 mt-1">
+<div class="offer-icon w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-amber-600 text-[24px]">water_voc</span>
+</div>
+<div class="min-w-0 pr-6">
+<h2 class="font-title-md text-title-md text-primary font-bold truncate group-hover:text-secondary transition-colors">Uttara Bio-Methane Gen</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-secondary">verified</span>
+<span>Uttara Sector 11 Micro-feeder</span>
+</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-4 p-space-sm bg-surface-container-low rounded-lg">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Available</span>
+<span class="font-metric-num text-metric-num text-primary font-bold">85 <span class="text-body-sm font-normal text-on-surface-variant">kWh</span></span>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Price</span>
+<span class="font-metric-num text-metric-num text-secondary font-bold">৳8.75 <span class="text-body-sm font-normal text-on-surface-variant">/ kWh</span></span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-amber-600">timelapse</span>
+<span>Delivery: 6 PM - 10 PM</span>
+</div>
+<span class="font-semibold text-primary hover:underline">Buy this →</span>
+</div>
+</article>
+<!-- Offer Card 4 -->
+<article class="offer-card group bg-surface-container-lowest rounded-xl p-space-md cursor-pointer transition-all duration-150 relative shadow-sm hover:shadow-md flex flex-col justify-between" data-capacity="180" data-category="solar" data-id="BP-415" data-location="Gulshan-2 Node #B-19" data-name="Gulshan 2 Commercial Roof Photovoltaic" data-price="9.10" data-rating="4.92" data-reviews="204" data-seller="Apex Logistics HQ Solar" data-source="Solar Photovoltaic" data-type="solar" data-window="Ready now" onclick="selectOffer(this)">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="px-2.5 py-1 bg-surface-container-low text-secondary font-label-sm text-label-sm rounded-full font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">solar_power</span>
+                  Solar PV
+                </span>
+<span class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px] text-amber-500">star</span>
+<span class="font-bold text-on-surface">4.92</span> (204 trades)
+                </span>
+</div>
+<div class="flex items-start gap-3 mt-1">
+<div class="offer-icon w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-secondary text-[24px]">solar_power</span>
+</div>
+<div class="min-w-0 pr-6">
+<h2 class="font-title-md text-title-md text-primary font-bold truncate group-hover:text-secondary transition-colors">Gulshan 2 Commercial Array</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-secondary">verified</span>
+<span>Gulshan-2 Node #B-19</span>
+</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-4 p-space-sm bg-surface-container-low rounded-lg">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Available</span>
+<span class="font-metric-num text-metric-num text-primary font-bold">180 <span class="text-body-sm font-normal text-on-surface-variant">kWh</span></span>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Price</span>
+<span class="font-metric-num text-metric-num text-secondary font-bold">৳9.10 <span class="text-body-sm font-normal text-on-surface-variant">/ kWh</span></span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-secondary">bolt</span>
+<span>Ready now</span>
+</div>
+<span class="font-semibold text-primary hover:underline">Buy this →</span>
+</div>
+</article>
+<!-- Offer Card 5 -->
+<article class="offer-card group bg-surface-container-lowest rounded-xl p-space-md cursor-pointer transition-all duration-150 relative shadow-sm hover:shadow-md flex flex-col justify-between" data-capacity="60" data-category="hydro" data-id="BP-502" data-location="Savar Export Feeder South" data-name="Savar Canal Micro-Hydro Turbines" data-price="8.60" data-rating="4.91" data-reviews="64" data-seller="Turag River Energy Initiative" data-source="Hydro micro-grid" data-type="hydro" data-window="Tomorrow 8:00 AM" onclick="selectOffer(this)">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="px-2.5 py-1 bg-surface-container-low text-cyan-700 font-label-sm text-label-sm rounded-full font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">water_drop</span>
+                  Micro-Hydro
+                </span>
+<span class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px] text-amber-500">star</span>
+<span class="font-bold text-on-surface">4.91</span> (64 trades)
+                </span>
+</div>
+<div class="flex items-start gap-3 mt-1">
+<div class="offer-icon w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-cyan-600 text-[24px]">waves</span>
+</div>
+<div class="min-w-0 pr-6">
+<h2 class="font-title-md text-title-md text-primary font-bold truncate group-hover:text-secondary transition-colors">Savar Micro-Hydro #3</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-secondary">verified</span>
+<span>Savar Export Feeder South</span>
+</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-4 p-space-sm bg-surface-container-low rounded-lg">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Available</span>
+<span class="font-metric-num text-metric-num text-primary font-bold">60 <span class="text-body-sm font-normal text-on-surface-variant">kWh</span></span>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Price</span>
+<span class="font-metric-num text-metric-num text-secondary font-bold">৳8.60 <span class="text-body-sm font-normal text-on-surface-variant">/ kWh</span></span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-cyan-600">event_upcoming</span>
+<span>Delivery: tomorrow 8 AM</span>
+</div>
+<span class="font-semibold text-primary hover:underline">Buy this →</span>
+</div>
+</article>
+<!-- Offer Card 6 -->
+<article class="offer-card group bg-surface-container-lowest rounded-xl p-space-md cursor-pointer transition-all duration-150 relative shadow-sm hover:shadow-md flex flex-col justify-between" data-capacity="35" data-category="solar" data-id="BP-630" data-location="Banani Block C Sub-branch" data-name="Banani Residential Rooftop solar" data-price="8.80" data-rating="4.95" data-reviews="118" data-seller="Nasreen Akhter" data-source="Solar Photovoltaic" data-type="solar" data-window="Ready now" onclick="selectOffer(this)">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="px-2.5 py-1 bg-surface-container-low text-secondary font-label-sm text-label-sm rounded-full font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">solar_power</span>
+                  Solar PV
+                </span>
+<span class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px] text-amber-500">star</span>
+<span class="font-bold text-on-surface">4.95</span> (118 trades)
+                </span>
+</div>
+<div class="flex items-start gap-3 mt-1">
+<div class="offer-icon w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-secondary text-[24px]">sunny</span>
+</div>
+<div class="min-w-0 pr-6">
+<h2 class="font-title-md text-title-md text-primary font-bold truncate group-hover:text-secondary transition-colors">Banani Block-C Solar #12</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-secondary">verified</span>
+<span>Banani Block C Sub-branch</span>
+</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-4 p-space-sm bg-surface-container-low rounded-lg">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Available</span>
+<span class="font-metric-num text-metric-num text-primary font-bold">35 <span class="text-body-sm font-normal text-on-surface-variant">kWh</span></span>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Price</span>
+<span class="font-metric-num text-metric-num text-secondary font-bold">৳8.80 <span class="text-body-sm font-normal text-on-surface-variant">/ kWh</span></span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-secondary">bolt</span>
+<span>Ready now</span>
+</div>
+<span class="font-semibold text-primary hover:underline">Buy this →</span>
+</div>
+</article>
+</div>
+<!-- Prosumer Visual Trust Strip with Realistic Bangladesh Solar Photovoltaic Context -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col md:flex-row items-center gap-space-md">
+<div class="w-full md:w-36 h-24 rounded-lg overflow-hidden shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Modern rooftop solar panel installation on a clean urban brick building in Dhaka Bangladesh under bright clear sunshine with digital energy telemetry converters attached to the wall, clean fintech aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAE5xSU6aQoyHmRprHe5Uk0ywviMF_Uv3hauF_3DepNWV3RkubOd1LwP6xttFqfAUAeliO-xlXgRrwvFpo5P3fc_5jpJOnb48VY4yYokKncFIY3TGUjuXf6ortnkbttlh1Y3-PP1Jv5drXFpr8tNSUYUOe2h_P1-9RAqax4fEoIZzHFiIOD0Zs0qFZu_EjWMTkKS9XeB7IeIZ_LoPOpS9JEiu7h1y9ST1m9j-Q1GaF2"/>
+</div>
+<div class="flex-1">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-semibold tracking-wide">Government-approved metering</span>
+<h3 class="font-title-md text-title-md text-primary font-bold">Verified local grid #BP-4821</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Every unit is measured by your device and paid through a protected wallet.</p>
+</div>
+<div class="flex items-center gap-2 self-stretch md:self-auto justify-end">
+<div class="text-center px-3 py-1.5 bg-surface-container-low rounded-lg">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Grid Frequency</span>
+<span class="font-title-md text-title-md text-primary font-bold">50.02 Hz</span>
+</div>
+<div class="text-center px-3 py-1.5 bg-surface-container-low rounded-lg">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Bus Voltage</span>
+<span class="font-title-md text-title-md text-primary font-bold">230.4 V</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right 4 Columns: Interactive Your order & Escrow Drawer -->
+<aside class="xl:col-span-4 sticky top-24 flex flex-col gap-space-md">
+<div class="order-drawer bg-surface-container-lowest rounded-xl p-space-md sm:p-space-lg shadow-md flex flex-col gap-space-md">
+<!-- Drawer Header with Active Status -->
+<div class="flex items-center justify-between pb-space-sm">
+<div>
+<span class="font-label-sm text-label-sm text-secondary font-bold uppercase tracking-wider">Your order</span>
+<h2 class="font-headline-md text-headline-md text-primary tracking-tight">Confirm your order</h2>
+</div>
+<span class="px-2.5 py-1 bg-surface-container text-primary font-label-sm text-label-sm rounded-full font-semibold flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+              Connected
+            </span>
+</div>
+<!-- Target Generator Profile Card -->
+<div class="p-space-md bg-surface-container-low rounded-xl flex flex-col gap-space-sm">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">You are buying from</span>
+<h3 class="font-title-md text-title-md text-primary font-bold mt-0.5" id="drawerGenName">GreenPower Rooftop Array #104</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5" id="drawerGenLocation">Dhanmondi Sub-station Feeder 4</p>
+</div>
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm rounded-md font-bold" id="drawerGenSource">Solar PV</span>
+</div>
+<div class="flex items-center gap-space-md pt-2 text-on-surface font-label-sm text-label-sm">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
+<span>Seller: <strong class="font-semibold text-primary" id="drawerSellerName">Dr. Tanvir Hasan</strong></span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-amber-500">star</span>
+<span class="font-semibold" id="drawerRating">4.96</span>
+</div>
+</div>
+</div>
+<!-- Interactive Quantity Selector -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md text-primary font-bold" for="quantityInput">How much do you need?</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Available: <strong class="text-primary font-semibold" id="drawerMaxCap">120 kWh</strong></span>
+</div>
+<!-- Stepper Component -->
+<div class="flex items-center gap-space-sm mt-1">
+<button aria-label="Decrease quantity" class="w-12 h-12 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary flex items-center justify-center font-title-md text-title-md font-bold transition-colors active:scale-95" onclick="adjustQuantity(-1)" type="button">
+                -
+              </button>
+<div class="flex-1 relative">
+<input class="w-full text-center bg-surface-container-low font-metric-num text-metric-num text-primary font-bold py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary" id="quantityInput" max="120" min="1" oninput="handleManualQuantityChange(this.value)" type="number" value="15"/>
+<span class="absolute right-4 top-1/2 -translate-y-1/2 font-label-md text-label-md text-on-surface-variant font-semibold">kWh</span>
+</div>
+<button aria-label="Increase quantity" class="w-12 h-12 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary flex items-center justify-center font-title-md text-title-md font-bold transition-colors active:scale-95" onclick="adjustQuantity(1)" type="button">
+                +
+              </button>
+</div>
+<!-- Quick Preset Buttons -->
+<div class="grid grid-cols-4 gap-1.5 mt-2">
+<button class="preset-btn py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm rounded-md font-semibold transition-colors" onclick="setPresetQuantity(5)" type="button">5 kWh</button>
+<button class="preset-btn py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm rounded-md font-semibold transition-colors" onclick="setPresetQuantity(10)" type="button">10 kWh</button>
+<button class="preset-btn py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm rounded-md font-semibold transition-colors" onclick="setPresetQuantity(20)" type="button">20 kWh</button>
+<button class="preset-btn py-1.5 bg-primary-container text-on-primary font-label-sm text-label-sm rounded-md font-semibold transition-colors" onclick="setPresetQuantity('max')" type="button">All</button>
+</div>
+</div>
+<!-- Dynamic Billing Calculation Breakdown -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold tracking-wider">What you will pay</span>
+<div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface">
+<span id="breakdownFormula">15 kWh × ৳8.90</span>
+<span class="font-semibold text-primary" id="energyCostDisplay">৳133.50</span>
+</div>
+<div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+                Delivery &amp; service fee (3%)
+                <span class="material-symbols-outlined text-[14px]" title="DESCO bi-directional feeder transit fee">info</span>
+</span>
+<span class="font-medium text-on-surface" id="transitFeeDisplay">৳4.00</span>
+</div>
+<div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant">
+<span>Payment protection</span>
+<span class="font-medium text-on-surface" id="platformFeeDisplay">৳2.50</span>
+</div>
+<div class="h-px bg-surface-variant my-1"></div>
+<div class="flex items-center justify-between pt-0.5">
+<span class="font-title-md text-title-md text-primary font-bold">Total</span>
+<span class="font-headline-md text-headline-md text-primary font-bold text-secondary" id="totalPayableDisplay">৳140.00</span>
+</div>
+</div>
+<!-- Physical Transmission Notice -->
+<div class="flex items-start gap-2.5 p-space-sm bg-surface-container-high rounded-lg text-on-surface-variant">
+<span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">electrical_services</span>
+<p class="font-body-sm text-body-sm leading-snug">
+              Electricity is delivered through your solar device. Your payment is protected until delivery completes.
+            </p>
+</div>
+<!-- Primary CTA Button -->
+<button class="w-full py-3.5 px-space-md bg-secondary hover:bg-on-secondary-container text-on-secondary font-title-md text-title-md rounded-xl font-bold shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2" id="confirmPurchaseBtn" onclick="executeEscrowLock()" type="button">
+<span class="material-symbols-outlined text-[20px]">lock</span>
+<span id="ctaButtonLabel">Confirm and pay (৳140.00)</span>
+</button>
+<!-- Trust & Smart Meter Guarantees -->
+<div class="flex flex-col gap-2 pt-1 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+<span>Every unit is measured automatically</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-secondary">currency_exchange</span>
+<span>Automatic refund if delivery fails</span>
+</div>
+</div>
+</div>
+<!-- Prosumer Mini Regulatory Banner -->
+<div class="p-space-md bg-surface-container-lowest rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[24px]">gavel</span>
+<div>
+<p class="font-label-md text-label-md font-bold text-primary">Government-approved market</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Bangladesh Energy Regulatory Commission (BERC)</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">chevron_right</span>
+</div>
+</aside>
+</div>
+</div>
+<!-- Toast Notification Modal for Escrow Confirmation -->
+<div class="fixed bottom-6 right-6 bg-primary text-on-primary px-space-lg py-space-md rounded-xl shadow-xl z-50 flex items-center gap-space-md transform translate-y-32 opacity-0 transition-all duration-300 pointer-events-none" id="escrowToast">
+<div class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">check</span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md font-bold">Payment protected!</h4>
+<p class="font-body-sm text-body-sm text-on-primary-container" id="toastMessage">15 kWh ordered from GreenPower Rooftop #104</p>
+</div>
+<button class="ml-4 text-on-primary-container hover:text-on-primary" onclick="dismissToast()">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Client-side Interactive Logic -->
+<script>
+    // State management
+    const state = {
+      selectedOffer: {
+        id: "BP-104",
+        name: "GreenPower Rooftop Array #104",
+        source: "Solar Photovoltaic",
+        location: "Dhanmondi Sub-station Feeder 4",
+        seller: "Dr. Tanvir Hasan",
+        rating: 4.96,
+        capacity: 120,
+        price: 8.90,
+        window: "Immediate (Auto-sync)"
+      },
+      currentQuantity: 15
+    };
+
+    function recalculate() {
+      const q = state.currentQuantity;
+      const price = state.selectedOffer.price;
+      const energyCost = q * price;
+      
+      // Transit Fee: 3% of energy cost, formatted to 2 decimals
+      const transitFee = energyCost * 0.03;
+      const platformFee = 2.50; // flat escrow fee
+      const total = energyCost + transitFee + platformFee;
+
+      // Update UI elements
+      document.getElementById('breakdownFormula').textContent = `${q} kWh × ৳${price.toFixed(2)}`;
+      document.getElementById('energyCostDisplay').textContent = `৳${energyCost.toFixed(2)}`;
+      document.getElementById('transitFeeDisplay').textContent = `৳${transitFee.toFixed(2)}`;
+      document.getElementById('platformFeeDisplay').textContent = `৳${platformFee.toFixed(2)}`;
+      document.getElementById('totalPayableDisplay').textContent = `৳${total.toFixed(2)}`;
+      document.getElementById('ctaButtonLabel').textContent = `Confirm and pay (৳${total.toFixed(2)})`;
+      document.getElementById('quantityInput').value = q;
+    }
+
+    function selectOffer(cardElement) {
+      // Remove visual selection styling from all cards
+      document.querySelectorAll('.offer-card').forEach(card => {
+        card.classList.remove('ring-2', 'ring-secondary', 'shadow-md');
+        const badge = card.querySelector('.selected-badge');
+        if (badge) badge.remove();
+      });
+
+      // Apply selection styling to clicked card
+      cardElement.classList.add('ring-2', 'ring-secondary', 'shadow-md');
+
+      // Update State from data attributes
+      state.selectedOffer = {
+        id: cardElement.dataset.id,
+        name: cardElement.dataset.name,
+        source: cardElement.dataset.source,
+        location: cardElement.dataset.location,
+        seller: cardElement.dataset.seller,
+        rating: cardElement.dataset.rating,
+        capacity: parseFloat(cardElement.dataset.capacity),
+        price: parseFloat(cardElement.dataset.price),
+        window: cardElement.dataset.window
+      };
+
+      // Ensure current quantity does not exceed new card capacity
+      if (state.currentQuantity > state.selectedOffer.capacity) {
+        state.currentQuantity = state.selectedOffer.capacity;
+      }
+
+      // Update Drawer DOM
+      document.getElementById('drawerGenName').textContent = state.selectedOffer.name;
+      document.getElementById('drawerGenLocation').textContent = state.selectedOffer.location;
+      document.getElementById('drawerGenSource').textContent = state.selectedOffer.source.split(' ')[0];
+      document.getElementById('drawerSellerName').textContent = state.selectedOffer.seller;
+      document.getElementById('drawerRating').textContent = state.selectedOffer.rating;
+      document.getElementById('drawerMaxCap').textContent = `${state.selectedOffer.capacity} kWh`;
+      
+      const qInput = document.getElementById('quantityInput');
+      qInput.max = state.selectedOffer.capacity;
+
+      recalculate();
+    }
+
+    function adjustQuantity(delta) {
+      let newQ = state.currentQuantity + delta;
+      if (newQ < 1) newQ = 1;
+      if (newQ > state.selectedOffer.capacity) newQ = state.selectedOffer.capacity;
+      state.currentQuantity = newQ;
+      recalculate();
+    }
+
+    function handleManualQuantityChange(val) {
+      let num = parseInt(val, 10);
+      if (isNaN(num) || num < 1) num = 1;
+      if (num > state.selectedOffer.capacity) num = state.selectedOffer.capacity;
+      state.currentQuantity = num;
+      recalculate();
+    }
+
+    function setPresetQuantity(val) {
+      if (val === 'max') {
+        state.currentQuantity = state.selectedOffer.capacity;
+      } else {
+        const num = parseInt(val, 10);
+        state.currentQuantity = Math.min(num, state.selectedOffer.capacity);
+      }
+      recalculate();
+    }
+
+    // Filter Chips logic
+    const filterPills = document.querySelectorAll('.filter-chip');
+    filterPills.forEach(pill => {
+      pill.addEventListener('click', function() {
+        filterPills.forEach(p => {
+          p.classList.remove('bg-primary', 'text-on-primary', 'font-semibold');
+          p.classList.add('bg-surface-container', 'text-on-surface', 'font-medium');
+        });
+        this.classList.add('bg-primary', 'text-on-primary', 'font-semibold');
+        this.classList.remove('bg-surface-container', 'text-on-surface');
+
+        const filter = this.dataset.filter;
+        const cards = document.querySelectorAll('.offer-card');
+        cards.forEach(card => {
+          if (filter === 'all' || card.dataset.category === filter) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // Search filter logic
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', function(e) {
+      const term = e.target.value.toLowerCase().trim();
+      const cards = document.querySelectorAll('.offer-card');
+      cards.forEach(card => {
+        const text = `${card.dataset.name} ${card.dataset.location} ${card.dataset.seller} ${card.dataset.source}`.toLowerCase();
+        if (text.includes(term)) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+
+    // Sorting Dropdown logic
+    const sortDropdown = document.getElementById('sortDropdown');
+    sortDropdown.addEventListener('change', function() {
+      const val = this.value;
+      const container = document.getElementById('offerCardsContainer');
+      const cards = Array.from(container.querySelectorAll('.offer-card'));
+
+      cards.sort((a, b) => {
+        if (val === 'price-asc') {
+          return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+        } else if (val === 'kwh-desc') {
+          return parseFloat(b.dataset.capacity) - parseFloat(a.dataset.capacity);
+        } else if (val === 'rating-desc') {
+          return parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating);
+        } else if (val === 'delivery-fast') {
+          return a.dataset.window.localeCompare(b.dataset.window);
+        }
+        return 0;
+      });
+
+      cards.forEach(card => container.appendChild(card));
+    });
+
+    // Escrow Lock Execution
+    function executeEscrowLock() {
+      const btn = document.getElementById('confirmPurchaseBtn');
+      btn.disabled = true;
+      btn.classList.add('opacity-75');
+      btn.innerHTML = `<span class="material-symbols-outlined text-[20px] animate-spin">refresh</span> <span>Confirming with Your grid connection...</span>`;
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.classList.remove('opacity-75');
+        recalculate();
+
+        // Show Toast
+        const toast = document.getElementById('escrowToast');
+        document.getElementById('toastMessage').textContent = `${state.currentQuantity} kWh ordered from ${state.selectedOffer.name}`;
+        toast.classList.remove('translate-y-32', 'opacity-0', 'pointer-events-none');
+        
+        setTimeout(() => {
+          dismissToast();
+        }, 5000);
+      }, 900);
+    }
+
+    function dismissToast() {
+      const toast = document.getElementById('escrowToast');
+      toast.classList.add('translate-y-32', 'opacity-0', 'pointer-events-none');
+    }
+
+    // Initial setup
+    recalculate();
+  </script>
+</div></main></div>
+<!-- Biddut Pao Connected Navigation Router -->
+<script src="/js/app.js"></script>
+</body>
+</html>
